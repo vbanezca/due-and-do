@@ -1,0 +1,49 @@
+export interface Course {
+    id: string;
+    code: string;
+    name: string;
+    color: string;
+    targetGrade: string;
+    createdAt: number;
+}
+
+export interface Evaluation {
+    id: string;
+    courseId: string;
+    title: string;
+    weight: number; //percentage ex. 20 is 20%
+    dueDate: string;
+    score?: number;
+    status: 'upcoming' | 'in_progress' | "graded";
+}
+
+export interface Task {
+    id: string;
+    courseId: string; //a task belongs to a course
+    evaluationId?: string //maybe associated to an evaluation but theres cases where it isnt associated
+    title: string;
+    dueDate: string;
+    estimatedMinutes: number;
+    actualMinutes: number;
+    completed: boolean;
+    createdAt: number; //for ordering and filtering
+}
+
+export interface FocusSession {
+    id: string;
+    taskId: string; //associated with a task
+    courseId: string; //it duplicates a bit (the task is associated to a courseID) but it is more direct I think
+    goalNote: string;
+    plannedMinutes: number;
+    actualMinutes: number;
+    startedAt: number;
+    endedAt: number;
+    interruptions:number;
+}
+
+export interface AppState {
+    courses: Course[];
+    evaluations: Evaluation[];
+    tasks: Task[];
+    sessions: FocusSession[];
+}
