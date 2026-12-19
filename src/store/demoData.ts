@@ -1,0 +1,154 @@
+import type { AppState, Course, Evaluation, Task } from "../types/models";
+
+function offsetDate (daysFromToday: number): string {
+    const date = new Date();
+    date.setDate(date.getDate() + daysFromToday);
+    return date.toISOString().split("T")[0];
+}
+
+export function createDemoState(): AppState {
+    const calc: Course ={
+        id: "course-calc",
+        code: "MATH-001",
+        name: "Calculus I",
+        color: "#10b3dc",
+        targetGrade: 85,
+        createdAt: Date.now()
+    };
+    const introProgramming: Course = {
+        id: "course-intro",
+        code: "INFO-001",
+        name: "Introduction to Programming",
+        color: "#39d117",
+        targetGrade: 75,
+        createdAt: Date.now()
+    };
+    const dataStructures: Course = {
+        id: "course-ds",
+        code: "INFO-002",
+        name: "Data Structures",
+        color: "#cf0dcc",
+        targetGrade: 80,
+        createdAt: Date.now()
+    };
+    const eval1: Evaluation = {
+        id: "eval1",
+        courseId: calc.id,
+        title: "Exam 1",
+        weight: 40,
+        dueDate: offsetDate(-5),
+        score: 98,
+        status: "graded"
+    }
+
+    const eval2: Evaluation = {
+        id: "eval2",
+        courseId: calc.id,
+        title: "Exam 2",
+        weight: 40,
+        dueDate: offsetDate(15),
+        status: "upcoming"
+    };
+
+    const eval3: Evaluation = {
+        id: "eval3",
+        courseId: introProgramming.id,
+        title: "ProblemSet",
+        weight: 30,
+        dueDate: offsetDate(5),
+        status: "in_progress"
+    };
+
+    const eval4: Evaluation = {
+        id: "eval4",
+        courseId: introProgramming.id,
+        title: "Quiz 1",
+        weight: 10,
+        dueDate: offsetDate(-5),
+        score: 90,
+        status: "graded"
+    };
+
+    const eval5: Evaluation = {
+        id: "eval5",
+        courseId: dataStructures.id,
+        title: "Project",
+        weight: 40,
+        dueDate: offsetDate(20),
+        status: "in_progress"
+    };
+
+    const eval6: Evaluation = {
+        id: "eval6",
+        courseId: dataStructures.id,
+        title: "Exam",
+        weight: 40,
+        dueDate: offsetDate(5),
+        status: "upcoming"
+    };
+    
+    const task1: Task = {
+        id: "task1",
+        courseId: calc.id,
+        title: "Copy Unit 3 lecture",
+        dueDate: offsetDate(2),
+        estimatedMinutes: 30,
+        actualMinutes: 0,
+        completed: false,
+        createdAt: offsetDate(-5)
+    }
+
+    const task2: Task = {
+        id: "task2",
+        courseId: calc.id,
+        evaluationId: eval2.id,
+        title: "Prepare Flashcards for Unit 2",
+        dueDate: offsetDate(7),
+        estimatedMinutes: 60,
+        actualMinutes: 0,
+        completed: false,
+        createdAt: offsetDate(-2)
+    }
+
+    const task3: Task = {
+        id: "task3",
+        courseId: introProgramming.id,
+        title: "Complete Problem 3",
+        dueDate: offsetDate(2),
+        estimatedMinutes: 30,
+        actualMinutes: 0,
+        completed: false,
+        createdAt: offsetDate(0)
+    }
+
+    const task4: Task = {
+        id: "task4",
+        courseId: dataStructures.id,
+        evaluationId: eval6.id,
+        title: "Prepare tree structures flashcards",
+        dueDate: offsetDate(-2),
+        estimatedMinutes: 30,
+        actualMinutes: 30,
+        completed: true,
+        createdAt: offsetDate(-5)
+    }
+
+    const task5: Task = {
+        id: "task5",
+        courseId: dataStructures.id,
+        evaluationId: eval6.id,
+        title: "Solve old exams",
+        dueDate: offsetDate(2),
+        estimatedMinutes: 120,
+        actualMinutes: 30,
+        completed: false,
+        createdAt: offsetDate(0)
+    }
+
+    return {
+        courses: [calc, introProgramming, dataStructures],
+        evaluations: [eval1, eval2, eval3, eval4, eval5, eval6],
+        tasks: [task1, task2, task3, task4, task5],
+        sessions: []
+    }
+}
