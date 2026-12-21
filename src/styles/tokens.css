@@ -1,0 +1,148 @@
+/* ==========================================================================
+    due & do — Design Tokens
+    Single source of truth for colors, typography, spacing, bevels, and motion.
+   ========================================================================== */
+
+:root {
+    /* ------------------------------------------------------------------------
+    A. Metalwork & Lead Came Palette
+     ------------------------------------------------------------------------ */
+    --metal-highlight: #f0d8b2; /* Top-left specular catchlight on brass */
+    --metal-brass: #c89f74; /* Primary antique bronze/gold body */
+    --metal-bronze: #91684b; /* Mid-tone metallic molding */
+    --metal-umber: #5d4032; /* Shaded lower bevel & recessed groove */
+    --metal-lead: #3d2a23; /* Darkest solder / lead came line */
+    --hairline-parchment: #d9c3a5; /* Subtle horizontal row divider */
+
+    /* ------------------------------------------------------------------------
+    B. illuminated parchment & ink palette
+     ------------------------------------------------------------------------ */
+    --parchment-top: #fcf6eb;
+    --parchment-mid: #f6ead6;
+    --parchment-bottom: #ecdac0;
+    --parchment-header: #f2e2c8;
+
+    --ink-primary: #36241d; /* Headings, task titles, active labels */
+    --ink-secondary: #664c3e; /* Metadata (e.g., Weight: 20% · 60m Left) */
+    --ink-muted: #8f7463; /* Completed rows, quiet captions */
+
+    /* ------------------------------------------------------------------------
+    C. stained-glass palettes
+     ------------------------------------------------------------------------ */
+    /* Cerulean Sky for Courses*/
+    --glass-blue-light: #d7f2fc;
+    --glass-blue-mid: #88c9eb;
+    --glass-blue-deep: #4c8ec2;
+    --glass-blue-ink: #1e3f5a;
+
+    /* Amethyst Lavender for Tasks */
+    --glass-purple-light: #ebd7fb;
+    --glass-purple-mid: #be92e8;
+    --glass-purple-deep: #8659b8;
+    --glass-purple-ink: #3c2259;
+
+    /* Rose quartz for Focus */
+    --glass-pink-light: #fde0ea;
+    --glass-pink-mid: #f0a3bc;
+    --glass-pink-deep: #c96a8b;
+    --glass-pink-ink: #592237;
+
+    /* glass Mint-Sage for Done / Completed */
+    --glass-sage-light: #eef6df;
+    --glass-sage-mid: #c9ddae;
+    --glass-sage-deep: #8ea874;
+    --glass-sage-ink: #334525;
+
+    /* burnished honey for Primary CTA / History */
+    --glass-amber-light: #fce8b8;
+    --glass-amber-mid: #edb464;
+    --glass-amber-deep: #c97b36;
+    --glass-amber-ink: #472710;
+
+    /* vaulted cathedral mosaic backdrop Panes */
+    --mosaic-violet: #7c63a6;
+    --mosaic-periwinkle: #899bd4;
+    --mosaic-turquoise: #7ab8c9;
+    --mosaic-blush: #d9a4bd;
+    --mosaic-apricot: #e8c29e;
+    --mosaic-cream: #f3e6d3;
+
+    /* ------------------------------------------------------------------------
+    D. brand logo & butterfly
+     ------------------------------------------------------------------------ */
+    --logo-fill-top: #6a569c;
+    --logo-fill-mid: #4f3d7a;
+    --logo-fill-bottom: #36285c;
+    --logo-contour: #fffdf8;
+
+    --butterfly-solid: #ffffff; /* Strictly opaque vector butterflies */
+    --butterfly-shadow: rgba(54, 36, 29, 0.36);
+
+    /* ------------------------------------------------------------------------
+    E. typography stacks & scale
+     ------------------------------------------------------------------------ */
+    --font-display: "Playfair Display", "Fraunces", Georgia, serif;
+    --font-serif: "Cormorant Garamond", "Lora", Georgia, serif;
+    --font-sans:
+        "Plus Jakarta Sans", "DM Sans", system-ui, -apple-system, sans-serif;
+
+    --text-xs: 0.75rem; /* 12px for pills, micro-labels */
+    --text-sm: 0.875rem; /* 14px for metadata, compact buttons */
+    --text-base: 0.96875rem; /* 15.5px for checklist items, body copy */
+    --text-lg: 1.125rem; /* 18pxfor panel headers, nav plaques */
+    --text-xl: 1.375rem; /* 22px for modal titles */
+    --text-2xl: 1.875rem; /* 30px for hero card title, stat numbers */
+    --text-3xl: 2.375rem; /* 38pxfor large display / timer */
+
+    /* ------------------------------------------------------------------------
+    F. spacing, radius & layout
+     ------------------------------------------------------------------------ */
+    --space-1: 0.25rem; /* 4px */
+    --space-2: 0.5rem; /* 8px */
+    --space-3: 0.75rem; /* 12px */
+    --space-4: 1rem; /* 16px */
+    --space-5: 1.25rem; /* 20px */
+    --space-6: 1.5rem; /* 24px */
+    --space-8: 2rem; /* 32px */
+    --space-10: 2.5rem; /* 40px */
+
+    --radius-xs: 4px;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 18px;
+    --radius-pill: 999px;
+    --radius-arch: 50% 50% 0 0 / 28% 28% 0 0;
+
+    --sidebar-width: 276px;
+    --frame-padding: 14px;
+    --shell-max-width: 1360px;
+
+    /* ------------------------------------------------------------------------
+    G. elevation, shadows and glows
+     ------------------------------------------------------------------------ */
+    --shadow-lead-outline: 0 0 0 2px var(--metal-lead);
+    --shadow-bevel-inset:
+        var(--butterfly-shadow) inset 1px 1px 0 rgba(255, 246, 224, 0.75),
+        inset -2px -2px 0 rgba(61, 42, 35, 0.55);
+    --shadow-cast-sm: 0 3px 8px rgba(54, 36, 29, 0.22);
+    --shadow-cast-md: 0 6px 16px rgba(54, 36, 29, 0.28);
+    --shadow-cast-lg: 0 12px 28px rgba(36, 22, 16, 0.36);
+    --shadow-glow-gold: 0 0 16px rgba(240, 216, 178, 0.55);
+
+    /* ------------------------------------------------------------------------
+    H. motion and layering
+     ------------------------------------------------------------------------ */
+    --ease-glass: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-press: cubic-bezier(0.4, 0, 0.2, 1);
+    --duration-fast: 140ms;
+    --duration-med: 260ms;
+    --duration-slow: 520ms;
+
+    --z-backdrop: 0;
+    --z-shell: 10;
+    --z-content: 20;
+    --z-overlay: 40;
+    --z-butterfly: 60;
+    --z-modal: 80;
+    --z-toast: 100;
+}

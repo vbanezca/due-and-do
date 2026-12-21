@@ -1,0 +1,120 @@
+/* ==========================================================================
+   due & do Selectable Course Stained-Glass Gallery (16 Swatches)
+   Import AFTER glass.css so [data-course-color] overrides .glass-pane defaults.
+   ========================================================================== */
+
+/* --- Row 1: Blues & Aquas (Cathedral Sky) --- */
+[data-course-color="cerulean"] {
+    --g-light: #d7f2fc;
+    --g-mid: #88c9eb;
+    --g-deep: #4c8ec2;
+    --g-ink: #1b3b55;
+}
+
+[data-course-color="periwinkle"] {
+    --g-light: #e3e8fc;
+    --g-mid: #9fb0ea;
+    --g-deep: #6274b8;
+    --g-ink: #242d59;
+}
+
+[data-course-color="glacier"] {
+    --g-light: #d6f3f6;
+    --g-mid: #7cc7d2;
+    --g-deep: #418e9c;
+    --g-ink: #183d45;
+}
+
+[data-course-color="seafoam"] {
+    --g-light: #d9f4ef;
+    --g-mid: #7ec7bd;
+    --g-deep: #438f86;
+    --g-ink: #1a403c;
+}
+
+/* --- Row 2: Botanical Greens & Sunlit Gold --- */
+[data-course-color="celadon"] {
+    --g-light: #e3f5ea;
+    --g-mid: #97cfb0;
+    --g-deep: #579476;
+    --g-ink: #1f4232;
+}
+
+[data-course-color="sage"] {
+    --g-light: #eef6df;
+    --g-mid: #c9ddae;
+    --g-deep: #8ea874;
+    --g-ink: #2f4122;
+}
+
+[data-course-color="lichen"] {
+    --g-light: #f2f6d6;
+    --g-mid: #c6d285;
+    --g-deep: #8b9849;
+    --g-ink: #363d15;
+}
+
+[data-course-color="citrine"] {
+    --g-light: #fbf4cc;
+    --g-mid: #e8d87e;
+    --g-deep: #b39d3d;
+    --g-ink: #42380f;
+}
+
+/* --- Row 3: Honey, Apricot & Warm Earth --- */
+[data-course-color="honey"] {
+    --g-light: #fce8b8;
+    --g-mid: #edb464;
+    --g-deep: #c97b36;
+    --g-ink: #472710;
+}
+
+[data-course-color="apricot"] {
+    --g-light: #fde8d3;
+    --g-mid: #f0be8e;
+    --g-deep: #c7844d;
+    --g-ink: #4f2c12;
+}
+
+[data-course-color="coral"] {
+    --g-light: #fde0da;
+    --g-mid: #eea295;
+    --g-deep: #c46458;
+    --g-ink: #501f19;
+}
+
+[data-course-color="terracotta"] {
+    --g-light: #f4ded5;
+    --g-mid: #d19a87;
+    --g-deep: #9c5d4c;
+    --g-ink: #402119;
+}
+
+/* --- Row 4: Rosettes, Orchids & Twilight --- */
+[data-course-color="rose"] {
+    --g-light: #fde0ea;
+    --g-mid: #f0a3bc;
+    --g-deep: #c96a8b;
+    --g-ink: #541f33;
+}
+
+[data-course-color="mauve"] {
+    --g-light: #f2dfe8;
+    --g-mid: #d2a4ba;
+    --g-deep: #9b6782;
+    --g-ink: #452035;
+}
+
+[data-course-color="amethyst"] {
+    --g-light: #ebd7fb;
+    --g-mid: #be92e8;
+    --g-deep: #8659b8;
+    --g-ink: #381f54;
+}
+
+[data-course-color="iris"] {
+    --g-light: #e4dffb;
+    --g-mid: #a696e0;
+    --g-deep: #6b58ad;
+    --g-ink: #231c4f;
+}
