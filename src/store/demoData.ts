@@ -95,7 +95,7 @@ export function createDemoState(): AppState {
         estimatedMinutes: 30,
         actualMinutes: 0,
         completed: false,
-        createdAt: offsetDate(-5)
+        createdAt: new Date(offsetDate(-5)).getTime()
     }
 
     const task2: Task = {
@@ -107,7 +107,7 @@ export function createDemoState(): AppState {
         estimatedMinutes: 60,
         actualMinutes: 0,
         completed: false,
-        createdAt: offsetDate(-2)
+        createdAt: new Date(offsetDate(-2)).getTime()
     }
 
     const task3: Task = {
@@ -118,7 +118,7 @@ export function createDemoState(): AppState {
         estimatedMinutes: 30,
         actualMinutes: 0,
         completed: false,
-        createdAt: offsetDate(0)
+        createdAt: Date.now()
     }
 
     const task4: Task = {
@@ -130,7 +130,7 @@ export function createDemoState(): AppState {
         estimatedMinutes: 30,
         actualMinutes: 30,
         completed: true,
-        createdAt: offsetDate(-5)
+        createdAt: new Date(offsetDate(-5)).getTime()
     }
 
     const task5: Task = {
@@ -142,7 +142,7 @@ export function createDemoState(): AppState {
         estimatedMinutes: 120,
         actualMinutes: 30,
         completed: false,
-        createdAt: offsetDate(0)
+        createdAt: Date.now()
     }
 
     return {

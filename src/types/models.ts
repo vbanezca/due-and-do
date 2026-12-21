@@ -3,7 +3,7 @@ export interface Course {
     code: string;
     name: string;
     color: string;
-    targetGrade: string;
+    targetGrade: number;
     createdAt: number;
 }
 
