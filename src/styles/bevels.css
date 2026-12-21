@@ -1,0 +1,337 @@
+/* ==========================================================================
+   due & do — Antique Bronze Moldings, Parchment Surfaces & Tactile Controls
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. double-Beveled Bronze Frames
+   -------------------------------------------------------------------------- */
+
+/* wrapper molding: keeps rounded corners intact while painting a diagonal
+   metallic gradient around any nested child (including translucent glass). */
+.bronze-frame {
+    position: relative;
+    padding: 5px;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(
+        135deg,
+        var(--metal-highlight) 0%,
+        var(--metal-brass) 26%,
+        var(--metal-bronze) 64%,
+        var(--metal-umber) 100%
+    );
+    box-shadow:
+        inset var(--shadow-lead-outline),
+        inset 1px 1px 0 rgba(255, 248, 228, 0.8),
+        inset -1.5px -1.5px 0 rgba(61, 42, 35, 0.65),
+        var(--shadow-cast-md);
+}
+
+/* thicker outer viewport cathedral bezel */
+.bronze-frame--outer {
+    padding: 9px;
+    border-radius: var(--radius-md);
+    background: linear-gradient(
+        145deg,
+        var(--metal-highlight) 0%,
+        var(--metal-brass) 18%,
+        var(--metal-bronze) 48%,
+        var(--metal-umber) 84%,
+        var(--metal-lead) 100%
+    );
+    box-shadow:
+        inset 0 0 0 3px var(--metal-lead),
+        inset 2px 2px 0 rgba(255, 248, 228, 0.72),
+        inset -2px -2px 0 rgba(45, 29, 22, 0.78),
+        var(--shadow-cast-lg);
+}
+
+/* single-element metallic rim for tabs, stat plaques, and inner panels */
+.bronze-bevel {
+    border: 2.5px solid var(--metal-bronze);
+    border-radius: var(--radius-md);
+    box-shadow:
+        inset var(--shadow-lead-outline),
+        var(--shadow-bevel-inset),
+        var(--shadow-cast-sm);
+}
+
+/* subtle metallic sheen when wrapping parchment directly without extra DOM */
+.bronze-frame--inline {
+    border: 3px solid transparent;
+    border-radius: var(--radius-md);
+    background:
+        fixed
+            linear-gradient(
+                180deg,
+                var(--parchment-top) 0%,
+                var(--parchment-mid) 58%,
+                var(--parchment-bottom) 100%
+            )
+            padding-box,
+        linear-gradient(
+                135deg,
+                var(--metal-highlight) 0%,
+                var(--metal-brass) 30%,
+                var(--metal-bronze) 68%,
+                var(--metal-umber) 100%
+            )
+            border-box;
+    box-shadow:
+        inset var(--shadow-lead-outline),
+        var(--shadow-cast-sm);
+}
+
+/* --------------------------------------------------------------------------
+   2. illuminated Parchment Panels
+   -------------------------------------------------------------------------- */
+
+.parchment-panel {
+    position: relative;
+    border-radius: var(--radius-sm);
+    color: var(--ink-primary);
+    border: 1.5px solid var(--metal-umber);
+    background-image:
+        none
+            radial-gradient(
+                ellipse at 18% 12%,
+                rgba(255, 253, 246, 0.85) 0%,
+                transparent 55%
+            ),
+        radial-gradient(
+            ellipse at 86% 90%,
+            rgba(217, 189, 152, 0.35) 0%,
+            transparent 50%
+        ),
+        linear-gradient(
+            180deg,
+            var(--parchment-top) 0%,
+            var(--parchment-mid) 62%,
+            var(--parchment-bottom) 100%
+        );
+    box-shadow:
+        inset inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        inset 0 -2px 6px rgba(145, 104, 75, 0.14),
+        inset 0 0 0 1px rgba(200, 159, 116, 0.35);
+}
+
+.parchment-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-5);
+    background: linear-gradient(
+        180deg,
+        rgba(255, 251, 241, 0.92) 0%,
+        var(--parchment-header) 100%
+    );
+    border-bottom: 1.5px solid var(--metal-bronze);
+    border-radius: calc(var(--radius-sm) - 1px) calc(var(--radius-sm) - 1px) 0 0;
+    box-shadow: 0 1px 0 rgba(255, 252, 245, 0.75);
+}
+
+.parchment-divider {
+    border: 0;
+    height: 1px;
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        var(--hairline-parchment) 12%,
+        var(--hairline-parchment) 88%,
+        transparent 100%
+    );
+}
+
+/* recessed parchment slot (search boxes, text inputs, notes) */
+.parchment-input {
+    width: 100%;
+    padding: var(--space-2) var(--space-3);
+    border: 1.5px solid var(--metal-bronze);
+    border-radius: var(--radius-sm);
+    color: var(--ink-primary);
+    background: linear-gradient(
+        180deg,
+        rgba(236, 218, 192, 0.55) 0%,
+        var(--parchment-top) 100%
+    );
+    box-shadow:
+        inset inset 0 2px 4px rgba(61, 42, 35, 0.14),
+        0 1px 0 rgba(255, 252, 244, 0.75);
+    transition:
+        all border-color var(--duration-fast) var(--ease-glass),
+        box-shadow var(--duration-fast) var(--ease-glass);
+}
+
+.parchment-input::placeholder {
+    color: var(--ink-muted);
+}
+
+.parchment-input:focus {
+    outline: none;
+    border-color: var(--glass-amber-deep);
+    box-shadow:
+        inset inset 0 2px 4px rgba(61, 42, 35, 0.1),
+        0 0 0 3px rgba(237, 180, 100, 0.45);
+}
+
+/* --------------------------------------------------------------------------
+   3. custom animated bronze checkbox
+   -------------------------------------------------------------------------- */
+
+.bronze-checkbox {
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    border-radius: var(--radius-xs);
+    border: 2px solid var(--metal-bronze);
+    background: linear-gradient(
+        180deg,
+        var(--parchment-top) 0%,
+        var(--parchment-bottom) 100%
+    );
+    box-shadow:
+        inset inset 0 1px 2px rgba(61, 42, 35, 0.2),
+        0 1px 0 rgba(255, 253, 248, 0.85);
+    cursor: pointer;
+    transition:
+        all background-color var(--duration-fast) var(--ease-glass),
+        border-color var(--duration-fast) var(--ease-glass),
+        transform var(--duration-fast) var(--ease-press);
+}
+
+.bronze-checkbox::after {
+    content: "";
+    position: absolute;
+    left: 5px;
+    top: 1px;
+    width: 6px;
+    height: 11px;
+    border: solid var(--metal-lead);
+    border-width: 0 2.5px 2.5px 0;
+    transform: rotate(42deg) scale(0);
+    transform-origin: center;
+    opacity: 0;
+    transition:
+        all transform var(--duration-fast) var(--ease-glass),
+        opacity var(--duration-fast) var(--ease-glass);
+}
+
+.bronze-checkbox:hover {
+    border-color: var(--metal-umber);
+    transform: scale(1.06);
+}
+
+.bronze-checkbox:checked {
+    border-color: var(--metal-umber);
+    background: linear-gradient(
+        180deg,
+        var(--glass-sage-light) 0%,
+        var(--glass-sage-mid) 100%
+    );
+}
+
+.bronze-checkbox:checked::after {
+    transform: rotate(42deg) scale(1);
+    opacity: 1;
+}
+
+/* --------------------------------------------------------------------------
+   4. tactile brass-plaque buttons
+   -------------------------------------------------------------------------- */
+
+.bronze-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: 0.58rem 1.15rem;
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--metal-umber);
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    box-shadow:
+        inset inset 0 1px 0 rgba(255, 250, 236, 0.8),
+        inset 0 -2px 0 rgba(61, 42, 35, 0.25),
+        0 2px 0 var(--metal-lead),
+        var(--shadow-cast-sm);
+    transition:
+        all transform var(--duration-fast) var(--ease-press),
+        filter var(--duration-fast) var(--ease-glass),
+        box-shadow var(--duration-fast) var(--ease-press);
+}
+
+.bronze-btn:hover {
+    filter: brightness(1.05);
+    transform: translateY(-1px);
+    box-shadow:
+        inset inset 0 1px 0 rgba(255, 253, 246, 0.92),
+        inset 0 -2px 0 rgba(61, 42, 35, 0.22),
+        0 3px 0 var(--metal-lead),
+        0 5px 12px rgba(54, 36, 29, 0.28);
+}
+
+.bronze-btn:active {
+    transform: translateY(1.5px);
+    filter: brightness(0.98);
+    box-shadow:
+        inset inset 0 2px 3px rgba(61, 42, 35, 0.3),
+        0 0.5px 0 var(--metal-lead),
+        0 1px 3px rgba(54, 36, 29, 0.22);
+}
+
+/* primary CTA: burnished honey-amber ("START FOCUS ▶") */
+.bronze-btn--amber {
+    color: var(--glass-amber-ink);
+    border-color: var(--metal-umber);
+    background: linear-gradient(
+        180deg,
+        var(--glass-amber-light) 0%,
+        var(--glass-amber-mid) 52%,
+        var(--glass-amber-deep) 100%
+    );
+}
+
+/* secondary action: warm illuminated ivory ("VIEW DETAILS") */
+.bronze-btn--ivory {
+    color: var(--ink-primary);
+    border-color: var(--metal-bronze);
+    background: linear-gradient(
+        180deg,
+        #fffdf7 0%,
+        var(--parchment-mid) 60%,
+        var(--parchment-bottom) 100%
+    );
+}
+
+/* quiet sage completion button ("Done ✓") */
+.bronze-btn--sage {
+    color: var(--glass-sage-ink);
+    border-color: var(--glass-sage-deep);
+    background: linear-gradient(
+        180deg,
+        var(--glass-sage-light) 0%,
+        var(--glass-sage-mid) 100%
+    );
+}
+
+/* row-level micro button ("Focus ▶" / "Done ✓" inside checklist rows) */
+.bronze-btn--compact {
+    padding: 0.26rem 0.65rem;
+    font-size: var(--text-xs);
+    letter-spacing: 0.03em;
+    text-transform: none;
+    border-width: 1.5px;
+    border-radius: 6px;
+}
+
+/* numeric stability helper for stat counters & timers */
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
