@@ -1,6 +1,7 @@
 import { renderDashboard } from "./renderDashboard";
 import { renderCourses } from "./renderCourse";
 import { renderTasks } from "./renderTasks";
+import { renderFocus } from "./renderFocus";
 
 export type ViewName = "dashboard" | "courses" | "courses" | "tasks" | "focus";
 
@@ -21,7 +22,7 @@ export function renderApp(): void {
             renderCourses(container);
             break;
         case "focus":
-            container.innerHTML = `<section class="card"><h2>Focus</h2><p>Coming next!</p></section>`;
+            renderFocus(container);
             break;
     }
 }
