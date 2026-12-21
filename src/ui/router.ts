@@ -1,5 +1,6 @@
 import { renderDashboard } from "./renderDashboard";
 import { renderCourses } from "./renderCourse";
+import { renderTasks } from "./renderTasks";
 
 export type ViewName = "dashboard" | "courses" | "courses" | "tasks" | "focus";
 
@@ -14,7 +15,7 @@ export function renderApp(): void {
             renderDashboard(container);
             break;
         case "tasks":
-            container.innerHTML = `<section class="card"><h2>Tasks</h2><p>Coming next!</p></section>`;
+            renderTasks(container);
             break;
         case "courses":
             renderCourses(container);
