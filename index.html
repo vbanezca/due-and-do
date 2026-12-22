@@ -12,6 +12,66 @@
         <title>due-and-do</title>
     </head>
     <body>
+        <svg
+            width="0"
+            height="0"
+            aria-hidden="true"
+            focusable="false"
+            style="position: absolute; width: 0; height: 0; overflow: hidden"
+        >
+            <defs>
+                //for the crystals
+                <filter
+                    id="stained-glass-noise"
+                    x="0%"
+                    y="0%"
+                    width="100%"
+                    height="100%"
+                >
+                    <feTurbulence
+                        type="fractalNoise"
+                        baseFrequency="0.018 0.045"
+                        numOctaves="3"
+                        seed="7"
+                        result="noise"
+                    />
+                    <feColorMatrix
+                        type="saturate"
+                        values="0"
+                        in="noise"
+                        result="mono"
+                    />
+                    <feBlend in="SourceGraphic" in2="mono" mode="soft-light" />
+                </filter>
+
+                //for the logo
+                <linearGradient
+                    id="logo-indigo-gradient"
+                    x1="0%"
+                    y1="0%"
+                    x2="0%"
+                    y2="100%"
+                >
+                    <stop offset="0%" stop-color="#6a569c" />
+                    <stop offset="52%" stop-color="#4f3d7a" />
+                    <stop offset="100%" stop-color="#36285c" />
+                </linearGradient>
+
+                //for the bronze metal(diagonal gradient)
+                <linearGradient
+                    id="metal-bronze-gradient"
+                    x1="0%"
+                    y1="0%"
+                    x2="100%"
+                    y2="100%"
+                >
+                    <stop offset="0%" stop-color="#f0d8b2" />
+                    <stop offset="26%" stop-color="#c89f74" />
+                    <stop offset="64%" stop-color="#91684b" />
+                    <stop offset="100%" stop-color="#5d4032" />
+                </linearGradient>
+            </defs>
+        </svg>
         <div class="app-layout">
             <aside class="" sidebar>
                 <h1>due &amp; do</h1>
