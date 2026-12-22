@@ -1,0 +1,49 @@
+/* centers the whole window inside the dark outer viewport */
+.app-viewport {
+    min-height: 100vh;
+    padding: var(--frame-padding);
+    display: grid;
+    place-items: center;
+}
+
+/*pairs with bronze-frame--outer from bevels.css */
+.cathedral-frame {
+    width: 100%;
+    max-width: var(--shell-max-width);
+    min-height: calc(100vh - (var(--frame-padding) * 2));
+    display: flex;
+}
+
+/*cathedral shell sits inside the bronze frame, splitting the window into the menu part and main area */
+.cathedral-shell {
+    position: relative;
+    flex: 1;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: calc(var(--radius-md) - 4px);
+    display: grid;
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+}
+
+/* cathedral-sidebar and main stack their inner items inside and draw the bronze dividing bar between each item */
+.cathedral-sidebar {
+    position: relative;
+    z-index: var(--z-content);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    padding: var(--space-5) var(--space-4);
+    border-right: 3px solid var(--metal-bronze);
+    box-shadow:
+        inset -1px 0 0 var(--metal-lead),
+        1px 0 0 var(--metal-highlight);
+}
+
+.cathedral-main {
+    position: relative;
+    z-index: var(--z-content);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    padding: var(--space-5) var(--space-6);
+}
