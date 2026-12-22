@@ -1,3 +1,4 @@
+import "./styles/main.css";
 import { subscribe } from "./store/appStore";
 import { renderApp, setView, type ViewName } from "./ui/router";
 
