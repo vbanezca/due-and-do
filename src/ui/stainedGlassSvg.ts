@@ -112,3 +112,121 @@ export function createSidebarArchSvg(): string {
     </svg>
 `;
 }
+
+export function createSidebarSillSvg(): string {
+    const leftArch = "M 8 72 L 8 52 Q 8 28 40 28 Q 72 28 72 52 L 72 72";
+    const rightArch =
+        "M 204 72 L 204 52 Q 204 28 236 28 Q 268 28 268 52 L 268 72";
+    const leftDiamond = "M 84 50 L 98 36 L 112 50 L 98 64 Z";
+    const rightDiamond = "M 164 50 L 178 36 L 192 50 L 178 64 Z";
+
+    return `
+        <svg
+        viewBox="0 0 276 76"
+        preserveAspectRatio="xMidYMax meet"
+        aria-hidden="true"
+        >
+        <!-- Fondo suave de la banda inferior -->
+        <rect x="8" y="28" width="260" height="44" fill="#d9a4bd" fill-opacity="0.34" />
+
+        <!-- Mini arcos laterales en las esquinas -->
+        <path d="${leftArch} Z" fill="#e8c29e" fill-opacity="0.7" />
+        <path d="${rightArch} Z" fill="#e8c29e" fill-opacity="0.7" />
+
+        <!-- Rombos celestes simétricos -->
+        <path d="${leftDiamond}" fill="#d7f2fc" fill-opacity="0.88" stroke="#3d2a23" stroke-width="1.6" />
+        <path d="${rightDiamond}" fill="#d7f2fc" fill-opacity="0.88" stroke="#3d2a23" stroke-width="1.6" />
+
+        <!-- Nervaduras de bronce -->
+        ${leadStroke("M 8 28 L 268 28", 4.5)}
+        ${leadStroke("M 8 72 L 268 72", 5)}
+        ${leadStroke("M 72 28 L 72 72", 4)}
+        ${leadStroke("M 204 28 L 204 72", 4)}
+        ${leadStroke(leftArch, 3.8)}
+        ${leadStroke("M 40 28 L 40 72", 2.5)}
+        ${leadStroke(rightArch, 3.8)}
+        ${leadStroke("M 236 28 L 236 72", 2.5)}
+
+        <!-- Roseta central reutilizando tu función -->
+        ${createRosette(138, 50, 15, 6)}
+        </svg>
+    `;
+}
+
+export function createMainVaultSvg(): string {
+    const panes = [
+        // Bóvedas superiores (esquinas izquierda y derecha)
+        {
+            d: "M 0 0 L 290 0 Q 120 120 0 310 Z",
+            fill: "#899bd4",
+            opacity: 0.55,
+        },
+        {
+            d: "M 290 0 L 530 0 Q 380 180 240 390 L 0 390 L 0 310 Q 120 120 290 0 Z",
+            fill: "#7c63a6",
+            opacity: 0.36,
+        },
+        {
+            d: "M 1060 0 L 770 0 Q 940 120 1060 310 Z",
+            fill: "#899bd4",
+            opacity: 0.55,
+        },
+        {
+            d: "M 770 0 L 530 0 Q 680 180 820 390 L 1060 390 L 1060 310 Q 940 120 770 0 Z",
+            fill: "#d9a4bd",
+            opacity: 0.38,
+        },
+        // Cristal central luminoso
+        {
+            d: "M 530 0 L 665 130 L 530 250 L 395 130 Z",
+            fill: "#d7f2fc",
+            opacity: 0.4,
+        },
+        // Paneles inferiores laterales y centro cálido
+        {
+            d: "M 0 390 L 240 390 Q 140 555 0 720 Z",
+            fill: "#7ab8c9",
+            opacity: 0.4,
+        },
+        {
+            d: "M 1060 390 L 820 390 Q 920 555 1060 720 Z",
+            fill: "#7c63a6",
+            opacity: 0.46,
+        },
+        {
+            d: "M 240 390 L 820 390 Q 920 555 1060 720 L 0 720 Q 140 555 240 390 Z",
+            fill: "#e8c29e",
+            opacity: 0.32,
+        },
+    ];
+
+    const panesMarkup = panes
+        .map(
+            (p) =>
+                `<path d="${p.d}" fill="${p.fill}" fill-opacity="${p.opacity}" stroke="#3d2a23" stroke-width="1.5" />`,
+        )
+        .join("");
+
+    const ribs = [
+        "M 0 265 Q 145 75 435 0",
+        "M 1060 265 Q 915 75 625 0",
+        "M 0 395 Q 185 135 530 0",
+        "M 1060 395 Q 875 135 530 0",
+        "M 0 390 L 1060 390",
+        "M 0 585 Q 145 480 260 390",
+        "M 1060 585 Q 915 480 800 390",
+    ];
+
+    const ribsMarkup = ribs.map((d) => leadStroke(d, 5)).join("");
+
+    return `
+        <svg
+        viewBox="0 0 1060 720"
+        preserveAspectRatio="xMidYMid slice"
+        aria-hidden="true"
+        >
+        ${panesMarkup}
+        ${ribsMarkup}
+        </svg>
+    `;
+}

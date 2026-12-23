@@ -1,6 +1,10 @@
 import "./styles/main.css";
 import { createLogoSvg } from "./ui/logoSvg";
-import { createSidebarArchSvg } from "./ui/stainedGlassSvg";
+import {
+    createMainVaultSvg,
+    createSidebarArchSvg,
+    createSidebarSillSvg,
+} from "./ui/stainedGlassSvg";
 import { ICONS } from "./ui/icons";
 import { subscribe } from "./store/appStore";
 import { renderApp, setView, type ViewName } from "./ui/router";
@@ -13,6 +17,16 @@ if (logoSlot) {
 const archSlot = document.querySelector<HTMLDivElement>("#sidebar-arch-slot");
 if (archSlot) {
     archSlot.innerHTML = createSidebarArchSvg();
+}
+
+const sillSlot = document.querySelector<HTMLDivElement>("#sidebar-sill-slot");
+if (sillSlot) {
+    sillSlot.innerHTML = createSidebarSillSvg();
+}
+
+const vaultSlot = document.querySelector<HTMLDivElement>("#main-vault-slot");
+if (vaultSlot) {
+    vaultSlot.innerHTML = createMainVaultSvg();
 }
 
 type NavIconKey = keyof typeof ICONS;
