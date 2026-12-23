@@ -76,17 +76,53 @@
             <div class="cathedral-frame bronze-frame--outer">
                 <div class="cathedral-shell glass-iridescent">
                     <aside class="cathedral-sidebar">
-                        <div id="brand-logo-slot"></div>
-                        <nav>
-                            <button data-view="dashboard" class="active">
-                                Dashboard
+                        <button
+                            type="button"
+                            class="brand-crest-btn"
+                            data-view="dashboard"
+                            aria-label="Go to Dashboard"
+                        >
+                            <span id="brand-logo-slot"></span>
+                        </button>
+
+                        <nav class="cathedral-nav" aria-label="Main Navigation">
+                            <button
+                                type="button"
+                                class="glass-pane glass-pane--textured glass-blue glass-plaque nav-plaque"
+                                data-view="courses"
+                            >
+                                <span
+                                    class="nav-plaque__icon"
+                                    data-icon="courses"
+                                ></span>
+                                <span class="nav-plaque__label">Courses</span>
                             </button>
-                            <button data-view="courses">Courses</button>
-                            <button data-view="tasks">Tasks</button>
-                            <button data-view="focus">Focus</button>
+
+                            <button
+                                type="button"
+                                class="glass-pane glass-pane--textured glass-purple glass-plaque nav-plaque"
+                                data-view="tasks"
+                            >
+                                <span
+                                    class="nav-plaque__icon"
+                                    data-icon="tasks"
+                                ></span>
+                                <span class="nav-plaque__label">Tasks</span>
+                            </button>
+                            <button
+                                type="button"
+                                class="glass-pane glass-pane--textured glass-pink glass-plaque nav-plaque"
+                                data-view="focus"
+                            >
+                                <span
+                                    class="nav-plaque__icon"
+                                    data-icon="focus"
+                                ></span>
+                                <span class="nav-plaque__label">Focus</span>
+                            </button>
                         </nav>
                     </aside>
-                    <main id="app-content" class=""cathedral-main"></main>
+                    <main id="app-content" class="cathedral-main"></main>
                 </div>
             </div>
         </div>

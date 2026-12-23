@@ -47,3 +47,53 @@
     gap: var(--space-5);
     padding: var(--space-5) var(--space-6);
 }
+
+/* invisible button that wraps the logo to return to dashboard */
+.brand-crest-btn {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    padding: var(--space-3) var(--space-2);
+    border-radius: var(--radius-md);
+    transition: transform var(--duration-fast) var(--ease-glass);
+}
+
+.brand-crest-btn:hover {
+    transform: scale(1.02);
+}
+
+/* vertical list of the 3 cards */
+
+.cathedral-nav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    margin-top: var(--space-4);
+}
+
+/* size and internal alignment of each card */
+.nav-plaque {
+    width: 100;
+    min-height: 54px;
+    padding: 0 var(--space-5);
+    justify-content: flex-start;
+    text-align: left;
+}
+
+.nav-plaque__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.glass-plaque.active {
+    border-color: var(--metal-highlight);
+    filter: brightness(1.08) saturate(1.08);
+    box-shadow:
+        0 0 0 2px var(--metal-lead),
+        var(--shadow-glow-gold),
+        inset 0 2px 2px rgba(255, 255, 255, 0.9),
+        inset 0 -3px 6px rgba(45, 29, 22, 0.16),
+        var(--shadow-cast-md);
+}
