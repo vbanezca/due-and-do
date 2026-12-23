@@ -1,6 +1,12 @@
 import "./styles/main.css";
+import { createLogoSvg } from "./ui/logoSvg";
 import { subscribe } from "./store/appStore";
 import { renderApp, setView, type ViewName } from "./ui/router";
+
+const logoSlot = document.querySelector<HTMLDivElement>("#brand-logo-slot");
+if (logoSlot) {
+    logoSlot.innerHTML = createLogoSvg();
+}
 
 document.querySelectorAll<HTMLElement>("[data-view]").forEach((btn) => {
     btn.addEventListener("click", () => {

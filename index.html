@@ -9,7 +9,7 @@
             href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Playfair+Display:ital,wght@0,700;1,700;1,800;1,900&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
         />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>due-and-do</title>
+        <title>due &amp; do</title>
     </head>
     <body>
         <svg
@@ -20,7 +20,7 @@
             style="position: absolute; width: 0; height: 0; overflow: hidden"
         >
             <defs>
-                //for the crystals
+                <!-- for the crystals -->
                 <filter
                     id="stained-glass-noise"
                     x="0%"
@@ -44,7 +44,7 @@
                     <feBlend in="SourceGraphic" in2="mono" mode="soft-light" />
                 </filter>
 
-                //for the logo
+                <!-- for the logo -->
                 <linearGradient
                     id="logo-indigo-gradient"
                     x1="0%"
@@ -57,7 +57,7 @@
                     <stop offset="100%" stop-color="#36285c" />
                 </linearGradient>
 
-                //for the bronze metal(diagonal gradient)
+                <!-- for the bronze metal (diagonal gradient) -->
                 <linearGradient
                     id="metal-bronze-gradient"
                     x1="0%"
@@ -72,19 +72,23 @@
                 </linearGradient>
             </defs>
         </svg>
-        <div class="app-layout">
-            <aside class="" sidebar>
-                <h1>due &amp; do</h1>
-                <nav>
-                    <button data-view="dashboard" class="active">
-                        Dashboard
-                    </button>
-                    <button data-view="courses">Courses</button>
-                    <button data-view="tasks">Tasks</button>
-                    <button data-view="focus">Focus</button>
-                </nav>
-            </aside>
-            <main id="app-content"></main>
+        <div class="app-viewport">
+            <div class="cathedral-frame bronze-frame--outer">
+                <div class="cathedral-shell glass-iridescent">
+                    <aside class="cathedral-sidebar">
+                        <div id="brand-logo-slot"></div>
+                        <nav>
+                            <button data-view="dashboard" class="active">
+                                Dashboard
+                            </button>
+                            <button data-view="courses">Courses</button>
+                            <button data-view="tasks">Tasks</button>
+                            <button data-view="focus">Focus</button>
+                        </nav>
+                    </aside>
+                    <main id="app-content" class=""cathedral-main"></main>
+                </div>
+            </div>
         </div>
 
         <script type="module" src="/src/main.ts"></script>
