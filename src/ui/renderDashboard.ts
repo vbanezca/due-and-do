@@ -2,6 +2,8 @@ import { getState, loadDemoData, toggleTaskComplete } from "../store/appStore";
 import { rankTasksByROI } from "../engine/priorityEngine";
 import { setView } from "./router";
 import { createStatBridgeSvg } from "./stainedGlassSvg";
+import { resolveCourseColor } from "../constants/courseColors";
+import { ICONS } from "./icons";
 
 function formatStatCount(count: number): string {
     return String(count).padStart(2, "0");
@@ -24,10 +26,23 @@ export function renderDashboard(container: HTMLElement): void {
     const state = getState();
     if (state.courses.length === 0) {
         container.innerHTML = `
-        <section class="card">
-            <h2>Welcome to due & do</h2>
-            <p>No courses yet. Load a sample semester to see your ROI dashboard in action. </p>
-            <button id="load-demo-btn" class="btn btn-primary">Load Demo Semester</button>
+        <section class="bronze-frame empty-framme" aria-label="Welcome to due and do">
+            <div class="glass-pane glass-pane--textured glass-iridescent empty-mat">
+                <div class="parchment-panel empty-body">
+                    <h2 class="empty-state__title">Welcome to due &amp; do</h2>
+                    <p class="empty-state__copy">
+                        No courses yet. Load a sample semester to explore your study plan, 
+                        weighted grades, and focus dashboard right away.
+                    </p>
+                    <button
+                        type="button"
+                        id="load-demo-btn"
+                        class="bronze-btn bronze-btn--amber"
+                    >
+                        Load Demo Semester
+                    </button>
+                </div>
+            </div>
         </section>
     `;
         container
@@ -86,12 +101,80 @@ export function renderDashboard(container: HTMLElement): void {
             </div>
         `;
     }
-    const activeCount = state.tasks.filter((t) => !t.completed).length;
-    const completedCount = state.tasks.filter((t) => t.completed).length;
     const coursesCount = state.courses.length;
     const activeCount = state.tasks.filter((t) => !t.completed).length;
     const completedCount = state.tasks.filter((t) => t.completed).length;
     const statBridge = createStatBridgeSvg();
+    const completedTasks = state.tasks.filter((t) => t.completed).slice(0, 2);
+    const checklistTasks = [
+        ...nextTasks.map((item) => item.task),
+        ...completedTasks,
+    ];
+
+    const checklistRowsHtml =
+        checklistTasks.length === 0
+            ? `<li class="checklist-empty-msg meta-text">No extra tasks queued right now. Add a task to fill your ledger.</li>`
+            : checklistTasks
+                  .map((task) => {
+                      const course = state.courses.find(
+                          (c) => c.id === task.courseId,
+                      );
+                      const courseLabel = course ? course.name : "General";
+                      const courseColor = resolveCourseColor(
+                          course?.color ?? "",
+                      );
+
+                      const actionBtnHtml = task.completed
+                          ? `
+                <button
+                    type="button"
+                    class="bronze-btn bronze-btn--sage bronze-btn--compact"
+                    data-action="toggle-task"
+                    data-task-id="${task.id}"
+                    title="Mark as active again"
+                >
+                    Done &#10003;
+                </button>
+                `
+                          : `
+                <button
+                    type="button"
+                    class="bronze-btn bronze-btn--amber bronze-btn--compact"
+                    data-action="focus-task"
+                    data-task-id="${task.id}"
+                >
+                    Focus &#9654;
+                </button>
+                `;
+
+                      return `
+                <li class="checklist-row ${task.completed ? "checklist-row--done" : ""}">
+                <label class="checklist-row__left">
+                    <input
+                    type="checkbox"
+                    class="bronze-checkbox task-checkbox"
+                    data-task-id="${task.id}"
+                    ${task.completed ? "checked" : ""}
+                    />
+                    <span class="task-title text-truncate ${task.completed ? "task-title--completed" : ""}">
+                    ${task.title}
+                    </span>
+                </label>
+
+                <div class="checklist-row__right">
+                    <span
+                    class="glass-pane glass-pill checklist-course-pill"
+                    data-course-color="${courseColor}"
+                    title="${courseLabel}"
+                    >
+                    ${courseLabel}
+                    </span>
+                    ${actionBtnHtml}
+                </div>
+                </li>
+            `;
+                  })
+                  .join("");
 
     container.innerHTML = `
         <div class="dashboard-stack">
@@ -132,27 +215,16 @@ export function renderDashboard(container: HTMLElement): void {
                 </button>
             </section>
 
-            <section class="card">
-                <h2>Next Tasks</h2>
-                <ul class="task-list">
-                    ${nextTasks
-                        .map(
-                            (item) => `
-                        <li class="task-item">
-                            <label>
-                            <input
-                                type="checkbox"
-                                class="task-checkbox"
-                                data-task-id="${item.task.id}"
-                            />
-                            <span>${item.task.title}</span>
-                            </label>
-                            <span class="roi-pill">${Math.round(item.roi.score)}</span>
-                        </li>
-                        `,
-                        )
-                        .join("")}
-                </ul>
+            <section class="bronze-frame checklist-frame" aria-label="Tasks checklist">
+                <div class="parchment-panel checklist-panel">
+                    <header class="parchment-header">
+                        <span class="checklist-header__icon">${ICONS.checklist}</span>
+                        <h2 class="heading-panle">Tasks Checklist</h2>
+                    </header>
+                    <ul class="checklist-list">
+                        ${checklistRowsHtml}
+                    <ul>
+                </div>
             </section>
         </div>
     `;
@@ -179,6 +251,24 @@ export function renderDashboard(container: HTMLElement): void {
             });
         });
 
+    container
+        .querySelectorAll<HTMLButtonElement>('[data-action="focus-task"]')
+        .forEach((btn) => {
+            btn.addEventListener("click", () => {
+                setView("focus");
+            });
+        });
+
+    container
+        .querySelectorAll<HTMLButtonElement>('[data-action="toggle-task"]')
+        .forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const taskId = btn.dataset.taskId;
+                if (taskId) {
+                    toggleTaskComplete(taskId);
+                }
+            });
+        });
     container
         .querySelectorAll<HTMLInputElement>(".task-checkbox")
         .forEach((checkbox) => {
