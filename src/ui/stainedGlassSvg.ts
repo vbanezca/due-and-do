@@ -230,3 +230,32 @@ export function createMainVaultSvg(): string {
         </svg>
     `;
 }
+
+export function createStatBridgeSvg(): string {
+    return `
+    <div class="stat-bridge" aria-hidden="true">
+      <svg viewBox="0 0 36 48" preserveAspectRatio="none">
+        <path
+          d="M 0 6 Q 10 18 18 18 Q 26 18 36 6 L 36 42 Q 26 30 18 30 Q 10 30 0 42 Z"
+          fill="url(#metal-bronze-gradient)"
+          stroke="#3d2a23"
+          stroke-width="2"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M 3 22 L 33 22"
+          stroke="#f0d8b2"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-opacity="0.85"
+        />
+        <path
+          d="M 3 26 L 33 26"
+          stroke="#5d4032"
+          stroke-width="1.5"
+          stroke-linecap="round"
+        />
+      </svg>
+    </div>
+  `;
+}

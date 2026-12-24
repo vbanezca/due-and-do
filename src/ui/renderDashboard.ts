@@ -1,6 +1,11 @@
 import { getState, loadDemoData, toggleTaskComplete } from "../store/appStore";
 import { rankTasksByROI } from "../engine/priorityEngine";
 import { setView } from "./router";
+import { createStatBridgeSvg } from "./stainedGlassSvg";
+
+function formatStatCount(count: number): string {
+    return String(count).padStart(2, "0");
+}
 
 const HERO_LEAF_SVG = `
     <svg class="hero-leaf" viewBox="0 0 36 22" aria-hidden="true">
@@ -81,8 +86,13 @@ export function renderDashboard(container: HTMLElement): void {
             </div>
         `;
     }
-    //const activeCount = state.tasks.filter((t) => !t.completed).length;
-    //const completedCount = state.tasks.filter((t) => t.completed).length;
+    const activeCount = state.tasks.filter((t) => !t.completed).length;
+    const completedCount = state.tasks.filter((t) => t.completed).length;
+    const coursesCount = state.courses.length;
+    const activeCount = state.tasks.filter((t) => !t.completed).length;
+    const completedCount = state.tasks.filter((t) => t.completed).length;
+    const statBridge = createStatBridgeSvg();
+
     container.innerHTML = `
         <div class="dashboard-stack">
             <section class="bronze-frame hero-frame" aria-label="Up next task">
@@ -95,6 +105,31 @@ export function renderDashboard(container: HTMLElement): void {
                         ${heroInnerHtml}
                     </div>
                 </div>
+            </section>
+            <section class="stats-bridge-row" aria-label="Study summary">
+                <button type="button" class="glass-pane glass-pane--textured glass-blue glass-plaque stat-plaque"
+                data-stat-nav="courses"
+                >
+                    <span class="stat-value">${formatStatCount(coursesCount)}</span>
+                    <span class="stat-label">Courses</span>
+                </button>
+
+                ${statBridge}
+
+                <button type="button" class="glass-pane glass-pane--textured glass-purple glass-plaque stat-plaque"
+                data-stat-nav="tasks"
+                >
+                    <span class="stat-value">${formatStatCount(activeCount)}</span>
+                    <span class="stat-label">Active</span>
+                </button>
+
+                ${statBridge}
+                <button type="button" class="glass-pane glass-pane--textured glass-sage glass-plaque stat-plaque"
+                data-stat-nav="tasks"
+                >
+                    <span class="stat-value">${formatStatCount(completedCount)}</span>
+                    <span class="stat-label">Done</span>
+                </button>
             </section>
 
             <section class="card">
@@ -131,6 +166,17 @@ export function renderDashboard(container: HTMLElement): void {
         .querySelector('[data-action="view-details"]')
         ?.addEventListener("click", () => {
             setView("courses");
+        });
+
+    container
+        .querySelectorAll<HTMLButtonElement>("[data-stat-nav]")
+        .forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const target = btn.dataset.statNav;
+                if (target === "courses" || target === "tasks") {
+                    setView(target);
+                }
+            });
         });
 
     container
