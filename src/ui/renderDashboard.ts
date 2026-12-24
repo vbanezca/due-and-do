@@ -1,5 +1,19 @@
 import { getState, loadDemoData, toggleTaskComplete } from "../store/appStore";
 import { rankTasksByROI } from "../engine/priorityEngine";
+import { setView } from "./router";
+
+const HERO_LEAF_SVG = `
+    <svg class="hero-leaf" viewBox="0 0 36 22" aria-hidden="true">
+    <path
+        d="M 2 20 Q 12 2 34 2 Q 24 19 2 20 Z"
+        fill="#d7f2fc"
+        stroke="#3d2a23"
+        stroke-width="1.8"
+    />
+    <path d="M 10 17 L 26 5" stroke="#c89f74" stroke-width="1.6" stroke-linecap="round" />
+    <path d="M 17 11 Q 22 12 28 11" fill="none" stroke="#f0a3bc" stroke-width="2" stroke-opacity="0.75" />
+    </svg>
+`;
 
 export function renderDashboard(container: HTMLElement): void {
     const state = getState();
@@ -21,62 +35,104 @@ export function renderDashboard(container: HTMLElement): void {
     const ranked = rankTasksByROI(state.tasks, state.evaluations);
     const toptask = ranked[0];
     const nextTasks = ranked.slice(1, 5);
-    const activeCount = state.tasks.filter((t) => !t.completed).length;
-    const completedCount = state.tasks.filter((t) => t.completed).length;
-    container.innerHTML = `
-    <section class="stats-row">
-        <div class="stat-card">
-            <span>Courses</span>
-            <strong>${state.courses.length}</strong>
-        </div>
-        <div class="stat-card">
-            <span>Active Tasks</span>
-            <strong>${activeCount}</strong>
-        </div>
-        <div class="stat-card">
-            <span>Completed</span>
-            <strong>${completedCount}</strong>
-        </div>
-    </section>
+    let heroInnerHtml = "";
 
-    <section class="card hero-card">
-        <h2>Up Next (Highest ROI)</h2>
-        ${
-            toptask
-                ? `
-                <h3>${toptask.task.title}</h3>
-                <p class="roi-score">ROI Score: ${Math.round(toptask.roi.score)}</p>
-                <div class="reasons">
-                ${toptask.roi.reasons.map((r) => `<span class="badge">${r}</span>`).join("")}
-                </div>
-            `
-                : `<p>All tasks completed! Great job.</p>`
-        }
-    </section>
-
-    <section class="card">
-        <h2>Next Tasks</h2>
-        <ul class="task-list">
-            ${nextTasks
-                .map(
-                    (item) => `
-                <li class="task-item">
-                    <label>
-                    <input
-                        type="checkbox"
-                        class="task-checkbox"
-                        data-task-id="${item.task.id}"
-                    />
-                    <span>${item.task.title}</span>
-                    </label>
-                    <span class="roi-pill">${Math.round(item.roi.score)}</span>
-                </li>
-                `,
-                )
-                .join("")}
-        </ul>
-    </section>
+    if (!toptask) {
+        heroInnerHtml = `
+        <div class="hero-content">
+            <h2 class="heading-hero">All caught up</h2>
+            <p class="meta-text">Add a new task or jump into a free Focus session whenever you are ready.</p>
+        </div>
+        <div class="hero-actions">
+            <button type="button" class="bronze-btn bronze-btn--amber" data-action="start-focus">
+                Start Focus &#9654;
+            </button>
+        </div>
     `;
+    } else {
+        const task = toptask.task;
+        const linkedEval = task.evaluationId
+            ? state.evaluations.find((ev) => ev.id === task.evaluationId)
+            : undefined;
+        const remainingMinutes = Math.max(
+            0,
+            task.estimatedMinutes - task.actualMinutes,
+        );
+        const weightPart = linkedEval
+            ? `Weight: ${linkedEval.weight}% <span class="meta-separator">&middot;</span> `
+            : "";
+
+        heroInnerHtml = `
+            <div class="hero-content">
+                <h2 class="heading-hero">${task.title}</h2>
+                <p class="meta-text lining-nums">
+                    ${weightPart}${remainingMinutes}m Left
+                </p>
+            </div>
+            <div class="hero-actions">
+                <button type="button" class="bronze-btn bronze-btn--amber"
+                data-action="start-focus" data-task-id="${task.id}">
+                    Start Focus &#9654;
+                </button>
+                <button type="button" class="bronze-btn bronze-btn--ivory"
+                data-action="view-details" data-course-id="${task.courseId}">
+                    View Details
+                </button>
+            </div>
+        `;
+    }
+    //const activeCount = state.tasks.filter((t) => !t.completed).length;
+    //const completedCount = state.tasks.filter((t) => t.completed).length;
+    container.innerHTML = `
+        <div class="dashboard-stack">
+            <section class="bronze-frame hero-frame" aria-label="Up next task">
+                <div class="glass-pane glass-pane--textured glass-iridescent hero-mat">
+                    <div class="hero-tab-row">
+                        <span class="hero-tab label-tab">Up Next</span>
+                        ${HERO_LEAF_SVG}
+                    </div>
+                    <div class="parchment-panel hero-body">
+                        ${heroInnerHtml}
+                    </div>
+                </div>
+            </section>
+
+            <section class="card">
+                <h2>Next Tasks</h2>
+                <ul class="task-list">
+                    ${nextTasks
+                        .map(
+                            (item) => `
+                        <li class="task-item">
+                            <label>
+                            <input
+                                type="checkbox"
+                                class="task-checkbox"
+                                data-task-id="${item.task.id}"
+                            />
+                            <span>${item.task.title}</span>
+                            </label>
+                            <span class="roi-pill">${Math.round(item.roi.score)}</span>
+                        </li>
+                        `,
+                        )
+                        .join("")}
+                </ul>
+            </section>
+        </div>
+    `;
+    container
+        .querySelector('[data-action="start-focus"]')
+        ?.addEventListener("click", () => {
+            setView("focus");
+        });
+
+    container
+        .querySelector('[data-action="view-details"]')
+        ?.addEventListener("click", () => {
+            setView("courses");
+        });
+
     container
         .querySelectorAll<HTMLInputElement>(".task-checkbox")
         .forEach((checkbox) => {

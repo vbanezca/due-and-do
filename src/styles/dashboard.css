@@ -1,0 +1,98 @@
+/* ==========================================================================
+    due & do Dashboard View Styles
+    Hero "UP NEXT" card, connected metric plaques, and parchment checklist.
+     ========================================================================== */
+
+.dashboard-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+}
+
+/* --------------------------------------------------------------------------
+    1. Hero Card ("UP NEXT")
+   -------------------------------------------------------------------------- */
+
+.hero-frame {
+    border-radius: var(--radius-lg);
+}
+
+.hero-mat {
+    padding: var(--space-3) var(--space-4) var(--space-4);
+    border-radius: calc(var(--radius-lg) - 4px);
+    border: 2px solid var(--metal-umber);
+    box-shadow: inset 0 0 0 1px rgba(255, 250, 238, 0.55);
+}
+
+/* row of "UP NEXT" and a small decorative leaf*/
+.hero-tab-row {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-2);
+    margin-left: 10px;
+    margin-bottom: -2px;
+    z-index: 2;
+}
+
+.hero-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem 1.35rem 0.28rem 1rem;
+    isolation: isolate;
+}
+
+/* tilted background */
+.hero-tab::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: 2px solid var(--metal-umber);
+    border-bottom: none;
+    border-radius: 7px 8px 0 0;
+    background: linear-gradient(
+        180deg,
+        #fffdf7 0%,
+        var(--parchment-header) 100%
+    );
+    box-shadow:
+        inset inset 1px 1px 0 rgba(255, 255, 255, 0.92),
+        -1px 0 0 var(--metal-highlight);
+    transform-origin: bottom left;
+    transform: skewX(-22deg);
+}
+
+.hero-leaf {
+    width: 34px;
+    height: 22px;
+    margin-bottom: 3px;
+    flex-shrink: 0;
+    filter: drop-shadow(0 1px 2px rgba(54, 36, 29, 0.25));
+}
+
+/* Principal face */
+.hero-body {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-5) var(--space-6);
+    border: 2px solid var(--metal-umber);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) var(--radius-sm);
+}
+
+.hero-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-3);
+}
