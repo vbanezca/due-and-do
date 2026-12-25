@@ -58,7 +58,7 @@
         var(--parchment-header) 100%
     );
     box-shadow:
-        inset inset 1px 1px 0 rgba(255, 255, 255, 0.92),
+        inset 1px 1px 0 rgba(255, 255, 255, 0.92),
         -1px 0 0 var(--metal-highlight);
     transform-origin: bottom left;
     transform: skewX(-22deg);
@@ -103,7 +103,7 @@
 
 .stats-bridge-row {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) 26px minmax(0, 1fr) 26px minmax(
+    grid-template-columns: minmax(0, 1fr) 26px minmax(0, 1fr) 26px minmax(
             0,
             1fr
         );
@@ -202,7 +202,9 @@
 }
 
 .checklist-course-pill {
-    max-width: 118px;
+    display: block;
+    max-width: 145px;
+    text-align: center;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;

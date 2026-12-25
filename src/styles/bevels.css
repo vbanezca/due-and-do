@@ -20,7 +20,7 @@
         var(--metal-umber) 100%
     );
     box-shadow:
-        inset var(--shadow-lead-outline),
+        var(--shadow-lead-outline),
         inset 1px 1px 0 rgba(255, 248, 228, 0.8),
         inset -1.5px -1.5px 0 rgba(61, 42, 35, 0.65),
         var(--shadow-cast-md);
@@ -39,7 +39,7 @@
         var(--metal-lead) 100%
     );
     box-shadow:
-        inset 0 0 0 3px var(--metal-lead),
+        0 0 0 3px var(--metal-lead),
         inset 2px 2px 0 rgba(255, 248, 228, 0.72),
         inset -2px -2px 0 rgba(45, 29, 22, 0.78),
         var(--shadow-cast-lg);
@@ -50,8 +50,7 @@
     border: 2.5px solid var(--metal-bronze);
     border-radius: var(--radius-md);
     box-shadow:
-        inset var(--shadow-lead-outline),
-        var(--shadow-bevel-inset),
+        var(--shadow-lead-outline), var(--shadow-bevel-inset),
         var(--shadow-cast-sm);
 }
 
@@ -60,8 +59,7 @@
     border: 3px solid transparent;
     border-radius: var(--radius-md);
     background:
-        fixed
-            linear-gradient(
+        linear-gradient(
                 180deg,
                 var(--parchment-top) 0%,
                 var(--parchment-mid) 58%,
@@ -76,13 +74,11 @@
                 var(--metal-umber) 100%
             )
             border-box;
-    box-shadow:
-        inset var(--shadow-lead-outline),
-        var(--shadow-cast-sm);
+    box-shadow: var(--shadow-lead-outline), var(--shadow-cast-sm);
 }
 
 /* --------------------------------------------------------------------------
-   2. illuminated Parchment Panels
+    2. illuminated Parchment Panels
    -------------------------------------------------------------------------- */
 
 .parchment-panel {
@@ -91,12 +87,11 @@
     color: var(--ink-primary);
     border: 1.5px solid var(--metal-umber);
     background-image:
-        none
-            radial-gradient(
-                ellipse at 18% 12%,
-                rgba(255, 253, 246, 0.85) 0%,
-                transparent 55%
-            ),
+        radial-gradient(
+            ellipse at 18% 12%,
+            rgba(255, 253, 246, 0.85) 0%,
+            transparent 55%
+        ),
         radial-gradient(
             ellipse at 86% 90%,
             rgba(217, 189, 152, 0.35) 0%,
@@ -109,7 +104,7 @@
             var(--parchment-bottom) 100%
         );
     box-shadow:
-        inset inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
         inset 0 -2px 6px rgba(145, 104, 75, 0.14),
         inset 0 0 0 1px rgba(200, 159, 116, 0.35);
 }
@@ -154,10 +149,10 @@
         var(--parchment-top) 100%
     );
     box-shadow:
-        inset inset 0 2px 4px rgba(61, 42, 35, 0.14),
+        inset 0 2px 4px rgba(61, 42, 35, 0.14),
         0 1px 0 rgba(255, 252, 244, 0.75);
     transition:
-        all border-color var(--duration-fast) var(--ease-glass),
+        border-color var(--duration-fast) var(--ease-glass),
         box-shadow var(--duration-fast) var(--ease-glass);
 }
 
@@ -169,7 +164,7 @@
     outline: none;
     border-color: var(--glass-amber-deep);
     box-shadow:
-        inset inset 0 2px 4px rgba(61, 42, 35, 0.1),
+        inset 0 2px 4px rgba(61, 42, 35, 0.1),
         0 0 0 3px rgba(237, 180, 100, 0.45);
 }
 
@@ -192,11 +187,11 @@
         var(--parchment-bottom) 100%
     );
     box-shadow:
-        inset inset 0 1px 2px rgba(61, 42, 35, 0.2),
+        inset 0 1px 2px rgba(61, 42, 35, 0.2),
         0 1px 0 rgba(255, 253, 248, 0.85);
     cursor: pointer;
     transition:
-        all background-color var(--duration-fast) var(--ease-glass),
+        background-color var(--duration-fast) var(--ease-glass),
         border-color var(--duration-fast) var(--ease-glass),
         transform var(--duration-fast) var(--ease-press);
 }
@@ -214,7 +209,7 @@
     transform-origin: center;
     opacity: 0;
     transition:
-        all transform var(--duration-fast) var(--ease-glass),
+        transform var(--duration-fast) var(--ease-glass),
         opacity var(--duration-fast) var(--ease-glass);
 }
 
@@ -257,12 +252,12 @@
     text-transform: uppercase;
     white-space: nowrap;
     box-shadow:
-        inset inset 0 1px 0 rgba(255, 250, 236, 0.8),
+        inset 0 1px 0 rgba(255, 250, 236, 0.8),
         inset 0 -2px 0 rgba(61, 42, 35, 0.25),
         0 2px 0 var(--metal-lead),
         var(--shadow-cast-sm);
     transition:
-        all transform var(--duration-fast) var(--ease-press),
+        transform var(--duration-fast) var(--ease-press),
         filter var(--duration-fast) var(--ease-glass),
         box-shadow var(--duration-fast) var(--ease-press);
 }
@@ -271,7 +266,7 @@
     filter: brightness(1.05);
     transform: translateY(-1px);
     box-shadow:
-        inset inset 0 1px 0 rgba(255, 253, 246, 0.92),
+        inset 0 1px 0 rgba(255, 253, 246, 0.92),
         inset 0 -2px 0 rgba(61, 42, 35, 0.22),
         0 3px 0 var(--metal-lead),
         0 5px 12px rgba(54, 36, 29, 0.28);
@@ -281,7 +276,7 @@
     transform: translateY(1.5px);
     filter: brightness(0.98);
     box-shadow:
-        inset inset 0 2px 3px rgba(61, 42, 35, 0.3),
+        inset 0 2px 3px rgba(61, 42, 35, 0.3),
         0 0.5px 0 var(--metal-lead),
         0 1px 3px rgba(54, 36, 29, 0.22);
 }

@@ -30,12 +30,11 @@
     color: var(--g-ink);
 
     background-image:
-        none
-            radial-gradient(
-                ellipse 78% 60% at 22% 16%,
-                rgba(255, 255, 255, 0.56) 0%,
-                transparent 62%
-            ),
+        radial-gradient(
+            ellipse 78% 60% at 22% 16%,
+            rgba(255, 255, 255, 0.56) 0%,
+            transparent 62%
+        ),
         radial-gradient(
             ellipse 65% 75% at 84% 88%,
             rgba(255, 250, 240, 0.28) 0%,
@@ -49,7 +48,7 @@
         );
 
     box-shadow:
-        inset inset 0 2px 1px rgba(255, 255, 255, 0.62),
+        inset 0 2px 1px rgba(255, 255, 255, 0.62),
         inset 0 -3px 6px rgba(45, 29, 22, 0.22);
 }
 
@@ -81,7 +80,7 @@
     opacity: 0.22;
     mix-blend-mode: soft-light;
     background:
-        fixed radial-gradient(circle at 30% 65%, #ffffff 0%, transparent 45%),
+        radial-gradient(circle at 30% 65%, #ffffff 0%, transparent 45%),
         radial-gradient(circle at 72% 28%, #ffe9cf 0%, transparent 40%),
         repeating-linear-gradient(
             -24deg,
@@ -154,12 +153,11 @@
 .glass-iridescent {
     color: var(--ink-primary);
     background-image:
-        none
-            radial-gradient(
-                ellipse at 12% 18%,
-                rgba(215, 242, 252, 0.9) 0%,
-                transparent 48%
-            ),
+        radial-gradient(
+            ellipse at 12% 18%,
+            rgba(215, 242, 252, 0.9) 0%,
+            transparent 48%
+        ),
         radial-gradient(
             ellipse at 86% 20%,
             rgba(253, 224, 234, 0.85) 0%,
@@ -203,7 +201,7 @@
     letter-spacing: 0.01em;
     color: var(--g-ink);
     box-shadow:
-        inset inset 0 1px 0 rgba(255, 255, 255, 0.72),
+        inset 0 1px 0 rgba(255, 255, 255, 0.72),
         0 1px 2px rgba(54, 36, 29, 0.16);
 }
 
@@ -218,12 +216,12 @@
     border: 2.5px solid var(--metal-bronze);
     border-radius: var(--radius-pill);
     box-shadow:
-        inset var(--shadow-lead-outline),
+        var(--shadow-lead-outline),
         inset 0 2px 1px rgba(255, 255, 255, 0.7),
         inset 0 -3px 6px rgba(45, 29, 22, 0.24),
         var(--shadow-cast-md);
     transition:
-        all transform var(--duration-med) var(--ease-glass),
+        transform var(--duration-med) var(--ease-glass),
         filter var(--duration-med) var(--ease-glass),
         box-shadow var(--duration-med) var(--ease-glass),
         border-color var(--duration-med) var(--ease-glass);
@@ -234,7 +232,7 @@ button.glass-plaque:hover {
     transform: translateY(-1.5px);
     filter: brightness(1.06);
     box-shadow:
-        inset var(--shadow-lead-outline),
+        var(--shadow-lead-outline),
         inset 0 2px 2px rgba(255, 255, 255, 0.85),
         inset 0 -3px 6px rgba(45, 29, 22, 0.2),
         0 8px 18px rgba(54, 36, 29, 0.34);
@@ -250,7 +248,7 @@ button.glass-plaque:active {
     border-color: var(--metal-highlight);
     filter: brightness(1.08) saturate(1.08);
     box-shadow:
-        inset 0 0 0 2px var(--metal-lead),
+        0 0 0 2px var(--metal-lead),
         var(--shadow-glow-gold),
         inset 0 2px 2px rgba(255, 255, 255, 0.9),
         inset 0 -3px 6px rgba(45, 29, 22, 0.16),
