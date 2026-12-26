@@ -232,3 +232,207 @@
         drop-shadow(0 -1.5px 0 var(--metal-lead));
 }
 
+/* bottom ornamental sill band */
+.sg-sill-wrap {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+}
+
+.sg-sill {
+    width: 100%;
+    height: 64px;
+    display: grid;
+    grid-template-columns: 48px 42px 1fr 42px 48px;
+    background: #f0ecf2;
+    border-top: 5px solid var(--metal-bronze);
+    border-bottom: 4px solid var(--metal-bronze);
+    box-shadow:inset        0 -2px 0 var(--metal-lead),
+        0 2px 0 var(--metal-lead);
+}
+
+.sg-sill-cell {
+    position: relative;
+    border-right: 4px solid var(--metal-bronze);
+    box-shadow: inset -1px 0 0 var(--metal-lead);
+    overflow: hidden;
+}
+
+.sg-sill-cell:last-child {
+    border-right: none;
+    box-shadow: none;
+}
+
+.sg-sill-cell--mint {
+    background: linear-gradient(135deg, #dfeee5, #cde2d6);
+}
+
+.sg-sill-cell--blush {
+    background: linear-gradient(135deg, #f5dde8, #d7e6f5);
+}
+
+.sg-sill-cell--corner {
+    background: #d9dbe8;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+/* double arch inside the bottom left and right corners */
+.sg-sill-arch {
+    position: relative;
+    width: 88%;
+    height: 82%;
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    border: 3.5px solid var(--metal-bronze);
+    border-bottom: none;
+    box-shadow: 0 0 0 1.5px var(--metal-lead);
+    background: linear-gradient(90deg, #cde5f0 50%, #e6dce9 50%);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.sg-sill-arch::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 3px;
+    transform: translateX(-50%);
+    background: var(--metal-bronze);
+    box-shadow: 0 0 0 1px var(--metal-lead);
+}
+
+/* center sill cell with flower medallion and 2 blue stars */
+.sg-sill-cell--center {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4px;
+}
+
+/* horizontal stem connecting the stars and medallion */
+.sg-sill-cell--center::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 3px;
+    transform: translateY(-50%);
+    background: var(--metal-bronze);
+    box-shadow: 0 0 0 1px var(--metal-lead);
+}
+
+.sg-sill-star {
+    position: relative;
+    width: 14px;
+    height: 20px;
+    background: #96d2ec;
+    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+    filter:blur(        drop-shadow(1.5px 0 0 var(--metal-lead))
+        drop-shadow(-1.5px 0 0 var(--metal-lead))
+        drop-shadow(0 1.5px 0 var(--metal-lead))
+        drop-shadow(0 -1.5px 0 var(--metal-lead));
+    z-index: 2;
+}
+
+/* center blue circle with 4 pink petals */
+.sg-medallion {
+    position: relative;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #9bd1ea;
+    border: 3.5px solid var(--metal-bronze);
+    box-shadow:inset        0 0 0 1.5px var(--metal-lead),
+        inset 0 0 0 1.5px var(--metal-lead);
+    z-index: 2;
+}
+
+/* 4 petals in a cross shape using two overlapping pills */
+.sg-medallion::before,
+.sg-medallion::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: #e6a6c3;
+    border: 1.5px solid var(--metal-lead);
+    border-radius: 999px;
+}
+
+.sg-medallion::before {
+    width: 10px;
+    height: 26px;
+}
+
+.sg-medallion::after {
+    width: 26px;
+    height: 10px;
+}
+
+.sg-medallion-dot {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: #e8c28a;
+    border: 1.5px solid var(--metal-lead);
+    z-index: 3;
+}
+
+/* main right-side vaulted glass background */
+.sg-vault {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background:fixed        radial-gradient(circle at 50% 18%, rgba(215, 242, 252, 0.55), transparent 45%),
+        radial-gradient(circle at 12% 15%, rgba(137, 155, 212, 0.55), transparent 48%),
+        radial-gradient(circle at 88% 15%, rgba(217, 164, 189, 0.45), transparent 48%),
+        radial-gradient(circle at 15% 85%, rgba(122, 184, 201, 0.45), transparent 50%),
+        radial-gradient(circle at 85% 85%, rgba(124, 99, 166, 0.45), transparent 50%),
+        linear-gradient(180deg, #b8b3dc 0%, #d8c7dc 52%, #e8c29e 100%);
+    filter: url(#stained-glass-noise);
+}
+
+/* big bronze arch ribs framing the main area */
+.sg-vault-rib {
+    position: absolute;
+    border: 4px solid var(--metal-bronze);
+    box-shadow: 0 0 0 1.5px var(--metal-lead);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.sg-vault-rib--left {
+    width: 72%;
+    height: 110%;
+    top: -12%;
+    left: -28%;
+}
+
+.sg-vault-rib--right {
+    width: 72%;
+    height: 110%;
+    top: -12%;
+    right: -28%;
+}
+
+.sg-vault-midline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 54%;
+    height: 4px;
+    background: var(--metal-bronze);
+    box-shadow: 0 0 0 1.5px var(--metal-lead);
+}
