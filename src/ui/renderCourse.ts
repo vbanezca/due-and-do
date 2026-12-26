@@ -60,7 +60,7 @@ export function renderCourses(container: HTMLElement): void {
                                       : "No grades yet";
 
                               return `
-                                    <div class="card course-card" style="border-left: 4px solid ${course.color};">
+                                        <div class="card course-card" style="border-left: 4px solid ${course.color};">
                                         <div class="course-card-header">
                                             <span class="badge" style="background-color: ${course.color};">${course.code}</span>
                                             <button
