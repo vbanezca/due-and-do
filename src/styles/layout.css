@@ -54,7 +54,7 @@
     width: 100%;
     display: flex;
     justify-content: center;
-    padding: 52px var(--space-2) 18px;
+    padding: 30px var(--space-2) 10px;
     border-radius: var(--radius-md);
     transition: transform var(--duration-fast) var(--ease-glass);
 }
@@ -69,107 +69,113 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 18px;
+    gap: 28px;
     width: 100%;
-    padding: 20px 0;
+    padding: 68px 0 20px;
     position: relative;
     z-index: 2;
 }
 
-.nav-plaque {
-    width: 72%; /* Leaves room on both sides for the stained-glass mullions */
+.cathedral-nav .nav-plaque {
+    width: 72%;
     max-width: 196px;
     position: relative;
+    isolation: isolate;
+    min-height: 52px;
     border-radius: 999px;
+    border: 3px solid var(--metal-bronze);
+    display: flex;
+    align-items: center;
     justify-content: flex-start;
-    padding: 12px 20px;
+    gap: 10px;
+    overflow: visible;
+    padding: 12px 26px 12px 30px;
+    box-shadow:
+        inset 0 2px 0 rgba(240, 216, 178, 0.85),
+        inset 0 -2px 0 rgba(93, 64, 50, 0.65);
+    filter: drop-shadow(2px 0 0 var(--metal-lead))
+        drop-shadow(-2px 0 0 var(--metal-lead))
+        drop-shadow(0 2px 0 var(--metal-lead))
+        drop-shadow(0 -2px 0 var(--metal-lead))
+        drop-shadow(0 5px 10px rgba(54, 36, 29, 0.25));
 }
 
-/* Pointed bronze side terminals (lozenge tips) */
-.nav-plaque::before,
-.nav-plaque::after {
+/* pointed bronze side caps */
+.cathedral-nav .nav-plaque::before,
+.cathedral-nav .nav-plaque::after {
     content: "";
     position: absolute;
     top: 50%;
     width: 14px;
-    height: 14px;
-    background: linear-gradient(135deg, #f0d8b2, #91684b 55%, #5d4032);
-    border: 2px solid #3d2a23;
-    transform: translateY(-50%) rotate(45deg);
+    height: 26px;
+    background: var(--metal-bronze);
+    transform: translateY(-50%);
+    pointer-events: none;
     z-index: -1;
 }
 
-.nav-plaque::before {
-    left: -7px;
+.cathedral-nav .nav-plaque::before {
+    left: -13px;
+    clip-path: polygon(100% 0%, 0% 50%, 100% 100%);
 }
 
-.nav-plaque::after {
-    right: -7px;
+.cathedral-nav .nav-plaque::after {
+    right: -13px;
+    clip-path: polygon(0% 0%, 100% 50%, 0% 100%);
 }
 
-.nav-plaque__icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
+.nav-plaque__icon,
+.nav-plaque__label {
+    position: relative;
+    z-index: 3;
 }
 
 .glass-plaque.active {
     border-color: var(--metal-highlight);
-    filter: brightness(1.08) saturate(1.08);
+    filter: brightness(1.08) saturate(1.08)
+        drop-shadow(2px 0 0 var(--metal-lead))
+        drop-shadow(-2px 0 0 var(--metal-lead))
+        drop-shadow(0 2px 0 var(--metal-lead))
+        drop-shadow(0 -2px 0 var(--metal-lead));
     box-shadow:
-        0 0 0 2px var(--metal-lead),
         var(--shadow-glow-gold),
         inset 0 2px 2px rgba(255, 255, 255, 0.9),
-        inset 0 -3px 6px rgba(45, 29, 22, 0.16),
-        var(--shadow-cast-md);
+        inset 0 -3px 6px rgba(45, 29, 22, 0.16);
 }
 
-.sidebar-arch-bg {
+/* background stained-glass SVG slots */
+.sidebar-arch-bg,
+.sidebar-sill-bg,
+.main-vault-bg {
     position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 238px;
-    z-index: 0;
     pointer-events: none;
 }
 
-.sidebar-arch-bg svg {
-    width: 100%;
-    height: 100%;
-    display: block;
-}
-
-.brand-crest-btn,
-.cathedral-nav {
-    position: relative;
-    z-index: 1;
+.sidebar-arch-bg {
+    inset: 0;
+    z-index: 0;
 }
 
 .sidebar-sill-bg {
-    position: absolute;
     bottom: 0;
     left: 0;
     width: 100%;
     height: 140px;
-    z-index: 0;
-    pointer-events: none;
-}
-
-.sidebar-sill-bg svg,
-.main-vault-bg svg {
-    width: 100%;
-    height: 100%;
-    display: block;
+    z-index: 1;
 }
 
 .main-vault-bg {
-    position: absolute;
     top: 0;
     right: 0;
     bottom: 0;
     left: var(--sidebar-width);
     z-index: 0;
-    pointer-events: none;
+}
+
+.sidebar-arch-bg svg,
+.sidebar-sill-bg svg,
+.main-vault-bg svg {
+    width: 100%;
+    height: 100%;
+    display: block;
 }
