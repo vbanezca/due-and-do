@@ -1,9 +1,43 @@
 function leadStroke(d: string, width = 5): string {
-    const innerWidth = Math.max(1.5, width - 3);
+    const innerWidth = Math.max(1.2, width * 0.58);
+    const highlightWidth = Math.max(0.6, width * 0.24);
+
     return `
     <path d="${d}" fill="none" stroke="#3d2a23" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" />
-    <path d="${d}" fill="none" stroke="#c89f74" stroke-width="${innerWidth}" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="${d}" fill="none" stroke="#91684b" stroke-width="${innerWidth}" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="${d}" fill="none" stroke="#f0d8b2" stroke-width="${highlightWidth}" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.72" />
 `;
+}
+
+type LeadSegment = { d: string; width: number };
+
+function renderMergedLeads(segments: LeadSegment[]): string {
+    const base = segments
+        .map(
+            ({ d, width }) =>
+                `<path d="${d}" fill="none" stroke="#3d2a23" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" />`,
+        )
+        .join("");
+
+    const bronze = segments
+        .map(({ d, width }) => {
+            const innerWidth = Math.max(1.2, width * 0.58);
+            return `<path d="${d}" fill="none" stroke="#91684b" stroke-width="${innerWidth}" stroke-linecap="round" stroke-linejoin="round" />`;
+        })
+        .join("");
+
+    const highlight = segments
+        .map(({ d, width }) => {
+            const highlightWidth = Math.max(0.6, width * 0.24);
+            return `<path d="${d}" fill="none" stroke="#f0d8b2" stroke-width="${highlightWidth}" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.72" />`;
+        })
+        .join("");
+
+    return `
+        <g class="lead-layer-outline">${base}</g>
+        <g class="lead-layer-bronze">${bronze}</g>
+        <g class="lead-layer-highlight">${highlight}</g>
+    `;
 }
 
 function createRosette(
@@ -67,10 +101,12 @@ export function createSidebarArchSvg(): string {
         .map((color, i) => {
             const x = 8 + i * 52;
             const mid = x + 26;
-            const d = `M ${x} 234 L ${x} 206 Q ${x} 184 ${mid} 182 Q ${x + 52} 184 ${x + 52} 206 L ${x + 52} 234`;
+            const outerd = `M ${x} 234 L ${x} 206 Q ${x + 2} 184 ${mid} 178 Q ${x + 50} 184 ${x + 52} 206 L ${x + 52} 234`;
+            const innerd = `M ${x + 7} 234 ; ${x + 7} 208 Q ${x + 9} 191 ${mid} 186 Q ${x + 43} 191 $ {x + 45} 208 L ${x + 45} 234`;
             return `
-        <path d="${d} Z" fill="${color}" fill-opacity="0.72" />
-        ${leadStroke(d, 4)}
+        <path d="${outerd} Z" fill="${color}" fill-opacity="0.72" />
+        ${leadStroke(outerd, 4.5)}
+        ${leadStroke(innerd, 2.2)}
     `;
         })
         .join("");
@@ -93,7 +129,6 @@ export function createSidebarArchSvg(): string {
     <!-- Rayos recortados exactamente con la forma del arco -->
     <g clip-path="url(#sidebar-arch-clip)">
         ${rays}
-        <ellipse cx="138" cy="112" rx="108" ry="62" fill="#fcf6eb" fill-opacity="0.7" />
         <path d="${diamondPath}" fill="#d7f2fc" stroke="#3d2a23" stroke-width="2" />
     </g>
 
@@ -107,6 +142,7 @@ export function createSidebarArchSvg(): string {
     ${createRosette(248, 28, 17, 8)}
 
     <!-- Cenefa inferior -->
+    <rect x="8" y="178" wodth="260" height="56" fill="#9a82b5" fill-opacity="0.48" />
     ${miniArches}
     ${leadStroke("M 8 234 L 268 234", 5)}
     </svg>
@@ -114,42 +150,146 @@ export function createSidebarArchSvg(): string {
 }
 
 export function createSidebarSillSvg(): string {
-    const leftArch = "M 8 72 L 8 52 Q 8 28 40 28 Q 72 28 72 52 L 72 72";
-    const rightArch =
-        "M 204 72 L 204 52 Q 204 28 236 28 Q 268 28 268 52 L 268 72";
-    const leftDiamond = "M 84 50 L 98 36 L 112 50 L 98 64 Z";
-    const rightDiamond = "M 164 50 L 178 36 L 192 50 L 178 64 Z";
+    const sillLeads: LeadSegment[] = [
+        // Main grid
+        { d: "M 0 76 L 276 76", width: 7 },
+        { d: "M 0 134 L 276 134", width: 7 },
+        { d: "M 48 4 L 48 134", width: 6 },
+        { d: "M 90 4 L 90 134", width: 6 },
+        { d: "M 138 4 L 138 85", width: 5.5 },
+        { d: "M 186 4 L 186 134", width: 6 },
+        { d: "M 228 4 L 228 134", width: 6 },
+
+        // Left & right double lancets
+        { d: "M 27 76 L 27 134", width: 5 },
+        { d: "M 6 134 Q 10 92 27 84 Q 44 92 48 134", width: 5.5 },
+        { d: "M 13 134 Q 16 105 27 97 Q 38 105 41 134", width: 3 },
+        { d: "M 249 76 L 249 134", width: 5 },
+        { d: "M 228 134 Q 232 92 249 84 Q 266 92 270 134", width: 5.5 },
+        { d: "M 235 134 Q 238 105 249 97 Q 260 105 263 134", width: 3 },
+
+        // Star stems meeting the vertical columns & medallion
+        { d: "M 114 105 L 118 105", width: 3.2 },
+        { d: "M 158 105 L 162 105", width: 3.2 },
+        { d: "M 90 105 L 94 105", width: 3 },
+        { d: "M 182 105 L 186 105", width: 3 },
+        { d: "M 90 88 Q 98 92 104 92", width: 2.8 },
+        { d: "M 90 122 Q 98 118 104 118", width: 2.8 },
+        { d: "M 186 88 Q 178 92 172 92", width: 2.8 },
+        { d: "M 186 122 Q 178 118 172 118", width: 2.8 },
+        // Star outlines merged with the stems
+        {
+            d: "M 94 105 Q 101 102 104 92 Q 107 102 114 105 Q 107 108 104 118 Q 101 108 94 105 Z",
+            width: 2.8,
+        },
+        {
+            d: "M 162 105 Q 169 102 172 92 Q 175 102 182 105 Q 175 108 172 118 Q 169 108 162 105 Z",
+            width: 2.8,
+        },
+
+        // Medallion ring as a path so it merges with the stems too
+        {
+            d: "M 138 85 A 20 20 0 1 0 138 125 A 20 20 0 1 0 138 85 Z",
+            width: 6.5,
+        },
+        // Flower petal outlines tangent to the inner dark border + smaller center dot
+        {
+            d: "M 133.8 95.5 A 4.2 6.5 0 1 0 142.2 95.5 A 4.2 6.5 0 1 0 133.8 95.5 Z",
+            width: 2,
+        },
+        {
+            d: "M 133.8 114.5 A 4.2 6.5 0 1 0 142.2 114.5 A 4.2 6.5 0 1 0 133.8 114.5 Z",
+            width: 2,
+        },
+        {
+            d: "M 122 105 A 6.5 4.2 0 1 0 135 105 A 6.5 4.2 0 1 0 122 105 Z",
+            width: 2,
+        },
+        {
+            d: "M 141 105 A 6.5 4.2 0 1 0 154 105 A 6.5 4.2 0 1 0 141 105 Z",
+            width: 2,
+        },
+        { d: "M 135 105 A 3 3 0 1 0 141 105 A 3 3 0 1 0 135 105 Z", width: 2 },
+    ];
 
     return `
-        <svg
-        viewBox="0 0 276 76"
-        preserveAspectRatio="xMidYMax meet"
+    <svg
+        viewBox="0 0 276 140"
+        preserveAspectRatio="none"
         aria-hidden="true"
-        >
-        <!-- Fondo suave de la banda inferior -->
-        <rect x="8" y="28" width="260" height="44" fill="#d9a4bd" fill-opacity="0.34" />
+    >
+        <defs>
+            <linearGradient id="sill-aqua" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#c3e7f0" />
+                <stop offset="55%" stop-color="#a8d5e5" />
+                <stop offset="100%" stop-color="#d5c6e6" />
+            </linearGradient>
+            <linearGradient id="sill-blush" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f5dde8" />
+                <stop offset="50%" stop-color="#e7d6ec" />
+                <stop offset="100%" stop-color="#d7e6f5" />
+            </linearGradient>
+            <linearGradient id="sill-mint" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#dfeee5" />
+                <stop offset="100%" stop-color="#cde2d6" />
+            </linearGradient>
+            <linearGradient id="sill-pearl" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#d9dfea" />
+                <stop offset="100%" stop-color="#ede6ef" />
+            </linearGradient>
+            <linearGradient id="sill-violet" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#c3b4de" />
+                <stop offset="100%" stop-color="#9e9ad4" />
+            </linearGradient>
+        </defs>
 
-        <!-- Mini arcos laterales en las esquinas -->
-        <path d="${leftArch} Z" fill="#e8c29e" fill-opacity="0.7" />
-        <path d="${rightArch} Z" fill="#e8c29e" fill-opacity="0.7" />
+        <!-- Capa de vidrio con textura noise -->
+        <g filter="url(#stained-glass-noise)">
+            <!-- Fila superior (5 paneles detrás del borde inferior de FOCUS) -->
+            <rect x="6" y="4" width="42" height="72" fill="url(#sill-aqua)" />
+            <rect x="48" y="4" width="42" height="72" fill="url(#sill-pearl)" />
+            <rect x="90" y="4" width="48" height="72" fill="url(#sill-pearl)" />
+            <rect x="138" y="4" width="48" height="72" fill="url(#sill-pearl)" />
+            <rect x="186" y="4" width="42" height="72" fill="url(#sill-blush)" />
+            <rect x="228" y="4" width="42" height="72" fill="url(#sill-violet)" />
 
-        <!-- Rombos celestes simétricos -->
-        <path d="${leftDiamond}" fill="#d7f2fc" fill-opacity="0.88" stroke="#3d2a23" stroke-width="1.6" />
-        <path d="${rightDiamond}" fill="#d7f2fc" fill-opacity="0.88" stroke="#3d2a23" stroke-width="1.6" />
+            <!-- Fila inferior: base -->
+            <rect x="6" y="76" width="42" height="58" fill="#d9dbe8" />
+            <rect x="48" y="76" width="42" height="58" fill="url(#sill-mint)" />
+            <rect x="90" y="76" width="96" height="58" fill="#f0ecf2" />
+            <rect x="186" y="76" width="42" height="58" fill="url(#sill-blush)" />
+            <rect x="228" y="76" width="42" height="58" fill="#d9dbe8" />
 
-        <!-- Nervaduras de bronce -->
-        ${leadStroke("M 8 28 L 268 28", 4.5)}
-        ${leadStroke("M 8 72 L 268 72", 5)}
-        ${leadStroke("M 72 28 L 72 72", 4)}
-        ${leadStroke("M 204 28 L 204 72", 4)}
-        ${leadStroke(leftArch, 3.8)}
-        ${leadStroke("M 40 28 L 40 72", 2.5)}
-        ${leadStroke(rightArch, 3.8)}
-        ${leadStroke("M 236 28 L 236 72", 2.5)}
+            <!-- Relleno interior de las lancetas dobles (izquierda) -->
+            <path d="M 6 134 Q 14 96 27 84 Q 24 108 27 134 Z" fill="#cde5f0" />
+            <path d="M 27 134 Q 30 108 27 84 Q 40 96 48 134 Z" fill="#e6dce9" />
 
-        <!-- Roseta central reutilizando tu función -->
-        ${createRosette(138, 50, 15, 6)}
-        </svg>
+            <!-- Relleno interior de las lancetas dobles (derecha) -->
+            <path d="M 228 134 Q 236 96 249 84 Q 246 108 249 134 Z" fill="#e6dce9" />
+            <path d="M 249 134 Q 252 108 249 84 Q 262 96 270 134 Z" fill="#cde5f0" />
+
+            <!-- Estrellas cóncavas (diamantes curvados) celestes -->
+            <path
+                d="M 94 105 Q 101 102 104 92 Q 107 102 114 105 Q 107 108 104 118 Q 101 108 94 105 Z"
+                fill="#96d2ec"
+            />
+            <path
+                d="M 162 105 Q 169 102 172 92 Q 175 102 182 105 Q 175 108 172 118 Q 169 108 162 105 Z"
+                fill="#96d2ec"
+            />
+
+            <!-- Medallón central: fondo azul cielo + flor de 4 pétalos rosa -->
+            <circle cx="138" cy="105" r="20" fill="#9bd1ea" />
+            <ellipse cx="138" cy="95.5" rx="4.2" ry="6.5" fill="#e6a6c3" />
+            <ellipse cx="138" cy="114.5" rx="4.2" ry="6.5" fill="#e6a6c3" />
+            <ellipse cx="127" cy="105" rx="6.5" ry="4.2" fill="#e6a6c3" />
+            <ellipse cx="149" cy="105" rx="6.5" ry="4.2" fill="#e6a6c3" />
+            <circle cx="138" cy="105" r="3" fill="#e8c28a" />
+        </g>
+
+        ${renderMergedLeads(sillLeads)}
+
+    </svg>
     `;
 }
 

@@ -68,17 +68,43 @@
 .cathedral-nav {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
-    margin-top: 52px;
+    align-items: center;
+    gap: 18px;
+    width: 100%;
+    padding: 20px 0;
+    position: relative;
+    z-index: 2;
 }
 
-/* size and internal alignment of each card */
 .nav-plaque {
-    width: 100%;
-    min-height: 54px;
-    padding: 0 var(--space-5);
+    width: 72%; /* Leaves room on both sides for the stained-glass mullions */
+    max-width: 196px;
+    position: relative;
+    border-radius: 999px;
     justify-content: flex-start;
-    text-align: left;
+    padding: 12px 20px;
+}
+
+/* Pointed bronze side terminals (lozenge tips) */
+.nav-plaque::before,
+.nav-plaque::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 14px;
+    height: 14px;
+    background: linear-gradient(135deg, #f0d8b2, #91684b 55%, #5d4032);
+    border: 2px solid #3d2a23;
+    transform: translateY(-50%) rotate(45deg);
+    z-index: -1;
+}
+
+.nav-plaque::before {
+    left: -7px;
+}
+
+.nav-plaque::after {
+    right: -7px;
 }
 
 .nav-plaque__icon {
@@ -126,7 +152,7 @@
     bottom: 0;
     left: 0;
     width: 100%;
-    height: 76px;
+    height: 140px;
     z-index: 0;
     pointer-events: none;
 }
