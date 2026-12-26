@@ -26,7 +26,7 @@ export function renderDashboard(container: HTMLElement): void {
     const state = getState();
     if (state.courses.length === 0) {
         container.innerHTML = `
-        <section class="bronze-frame empty-framme" aria-label="Welcome to due and do">
+        <section class="bronze-frame empty-frame" aria-label="Welcome to due and do">
             <div class="glass-pane glass-pane--textured glass-iridescent empty-mat">
                 <div class="parchment-panel empty-body">
                     <h2 class="empty-state__title">Welcome to due &amp; do</h2>
@@ -113,7 +113,7 @@ export function renderDashboard(container: HTMLElement): void {
 
     const checklistRowsHtml =
         checklistTasks.length === 0
-            ? `<li class="checklist-empty-msg meta-text">No extra tasks queued right now. Add a task to fill your ledger.</li>`
+            ? `<li class="checklist-empty-msg meta-text">No extra tasks queued right now.</li>`
             : checklistTasks
                   .map((task) => {
                       const course = state.courses.find(
@@ -219,11 +219,11 @@ export function renderDashboard(container: HTMLElement): void {
                 <div class="parchment-panel checklist-panel">
                     <header class="parchment-header">
                         <span class="checklist-header__icon">${ICONS.checklist}</span>
-                        <h2 class="heading-panle">Tasks Checklist</h2>
+                        <h2 class="heading-panel">Tasks Checklist</h2>
                     </header>
                     <ul class="checklist-list">
                         ${checklistRowsHtml}
-                    <ul>
+                    </ul>
                 </div>
             </section>
         </div>
