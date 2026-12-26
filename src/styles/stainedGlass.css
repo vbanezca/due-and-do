@@ -1,0 +1,234 @@
+/* sidebar stained glass built with css grids and border-radius instead of big svg paths */
+
+.sg-sidebar {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* top section behind the logo */
+.sg-header {
+    position: relative;
+    height: 156px;
+    flex-shrink: 0;
+    background: rgba(168, 181, 222, 0.55);
+    border-bottom: 5px solid var(--metal-bronze);
+    box-shadow: 0 2px 0 var(--metal-lead);
+    overflow: hidden;
+}
+
+/* big arch behind due & do */
+.sg-arch {
+    position: absolute;
+    inset: 10px -8px 0 -8px;
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    border: 5px solid var(--metal-bronze);
+    border-bottom: none;
+    box-shadow:inset        0 0 0 2px var(--metal-lead),
+        inset 0 0 0 2px var(--metal-lead);
+    overflow: hidden;
+}
+
+/* pastel sunbeam rays using conic gradient from bottom center */
+.sg-rays {
+    position: absolute;
+    inset: 0;
+    background: conic-gradient(
+        from 270deg at 50% 100%,
+        #b7c4e8 0deg 28deg,
+        #c6e7f2 28deg 58deg,
+        #f7ede2 58deg 90deg,
+        #fae4ec 90deg 122deg,
+        #e4d4f7 122deg 152deg,
+        #c6d9f2 152deg 180deg
+    );
+    filter: url(#stained-glass-noise);
+}
+
+/* inner thin arch line */
+.sg-arch::after {
+    content: "";
+    position: absolute;
+    inset: 10px 10px 0 10px;
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    border: 2.5px solid var(--metal-bronze);
+    border-bottom: none;
+    box-shadow: 0 0 0 1px var(--metal-lead);
+}
+
+/* little blue diamond at the top center of the arch */
+.sg-top-gem {
+    position: absolute;
+    top: 22px;
+    left: 50%;
+    width: 16px;
+    height: 24px;
+    transform: translateX(-50%);
+    background: #b7dcf2;
+    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+    filter:blur(        drop-shadow(1.5px 0 0 var(--metal-lead))
+        drop-shadow(-1.5px 0 0 var(--metal-lead))
+        drop-shadow(0 1.5px 0 var(--metal-lead))
+        drop-shadow(0 -1.5px 0 var(--metal-lead));
+    z-index: 2;
+}
+
+/* corner flowers using repeating-conic-gradient so i dont have to make 8 divs */
+.sg-rosette {
+    position: absolute;
+    top: 10px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 3px solid var(--metal-bronze);
+    box-shadow:inset        0 0 0 2px var(--metal-lead),
+        inset 0 0 0 1.5px var(--metal-lead);
+    background: repeating-conic-gradient(
+        #fde0ea 0deg 22.5deg,
+        #3d2a23 22.5deg 25deg,
+        #ebd7fb 25deg 45deg,
+        #3d2a23 45deg 47.5deg
+    );
+    z-index: 3;
+}
+
+/* gold dot in the middle of each rosette */
+.sg-rosette::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 9px;
+    height: 9px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: #edb464;
+    border: 1.5px solid var(--metal-lead);
+}
+
+.sg-rosette--left {
+    left: 10px;
+}
+
+.sg-rosette--right {
+    right: 10px;
+}
+
+/* 6 vertical glass columns behind the nav buttons */
+.sg-body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 48px 1fr 1fr 1fr 1fr 48px;
+    position: relative;
+}
+
+.sg-col {
+    position: relative;
+    background: rgba(250, 244, 232, 0.88);
+    border-right: 4px solid var(--metal-bronze);
+    box-shadow: inset -1px 0 0 var(--metal-lead);
+    overflow: hidden;
+}
+
+.sg-col:last-child {
+    border-right: none;
+    box-shadow: none;
+}
+
+/* outer left and right columns have the pastel iridescent glass */
+.sg-col--left {
+    background: linear-gradient(180deg, #c3e7f0, #e8d4ee 50%, #f2d6e4);
+}
+
+.sg-col--right {
+    background: linear-gradient(180deg, #f5dde8, #dcd2ed 50%, #c3e2f0);
+}
+
+/* center vertical line inside the two outer columns */
+.sg-col--side::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 3px;
+    transform: translateX(-50%);
+    background: var(--metal-bronze);
+    box-shadow: 0 0 0 1px var(--metal-lead);
+}
+
+/* pointed arch at the top of each column */
+.sg-lancet {
+    position: relative;
+    height: 58px;
+    margin: 0 -2px;
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    border: 3.5px solid var(--metal-bronze);
+    border-bottom: none;
+    box-shadow:inset        0 0 0 1.5px var(--metal-lead),
+        inset 0 0 0 1.5px var(--metal-lead);
+    background: rgba(252, 247, 238, 0.55);
+}
+
+/* lavender drop near the top of the outer columns */
+.sg-drop {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    width: 14px;
+    height: 24px;
+    transform: translateX(-50%);
+    background: #d4bcf2;
+    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+    filter:blur(        drop-shadow(1.5px 0 0 var(--metal-lead))
+        drop-shadow(-1.5px 0 0 var(--metal-lead))
+        drop-shadow(0 1.5px 0 var(--metal-lead))
+        drop-shadow(0 -1.5px 0 var(--metal-lead));
+    z-index: 2;
+}
+
+/* stack of 3 side diamonds lined up with courses, tasks, focus */
+.sg-side-gems {
+    position: absolute;
+    inset: 120px 0 90px 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    align-items: center;
+    z-index: 2;
+}
+
+.sg-gem-row {
+    position: relative;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* horizontal bronze bar crossing behind each side diamond */
+.sg-gem-row::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 3.5px;
+    background: var(--metal-bronze);
+    box-shadow: 0 0 0 1px var(--metal-lead);
+}
+
+.sg-gem {
+    position: relative;
+    width: 16px;
+    height: 22px;
+    background: #a9b6ee;
+    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+    filter:blur(        drop-shadow(1.5px 0 0 var(--metal-lead))
+        drop-shadow(-1.5px 0 0 var(--metal-lead))
+        drop-shadow(0 1.5px 0 var(--metal-lead))
+        drop-shadow(0 -1.5px 0 var(--metal-lead));
+}
+
