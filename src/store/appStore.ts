@@ -1,4 +1,4 @@
-import type { AppState, Course, Task } from "../types/models";
+import type { AppState, Evaluation, Course, Task } from "../types/models";
 import { createDemoState } from "./demoData";
 import { loadState, saveState } from "./storage";
 
@@ -10,7 +10,7 @@ export function getState(): AppState {
 }
 
 export function subscribe(fn: () => void): void {
-listeners.push(fn);
+    listeners.push(fn);
 }
 
 function notify(): void {
@@ -38,29 +38,32 @@ export function addCourse(
         color,
         targetGrade,
         createdAt: Date.now(),
-};
+    };
     state.courses.push(newCourse);
-        notify();
+    notify();
 }
 
 export function deleteCourse(courseId: string): void {
     state.courses = state.courses.filter((course) => course.id !== courseId);
     state.evaluations = state.evaluations.filter(
-        (ev) => ev.courseId !== courseId, );
+        (ev) => ev.courseId !== courseId,
+    );
     state.tasks = state.tasks.filter((task) => task.courseId !== courseId);
-    state.sessions = state.sessions.filter((session) => session.courseId !== courseId);
+    state.sessions = state.sessions.filter(
+        (session) => session.courseId !== courseId,
+    );
     notify();
 }
 
-export function addTask (
-    courseId:string,
+export function addTask(
+    courseId: string,
     title: string,
     dueDate: string,
     estimatedMinutes: number,
-    evaluationId?: string
+    evaluationId?: string,
 ): void {
     const newTask: Task = {
-        id:crypto.randomUUID(),
+        id: crypto.randomUUID(),
         courseId,
         evaluationId,
         title: title.trim(),
@@ -68,7 +71,7 @@ export function addTask (
         estimatedMinutes,
         actualMinutes: 0,
         completed: false,
-        createdAt: Date.now()
+        createdAt: Date.now(),
     };
     state.tasks.push(newTask);
     notify();
@@ -78,5 +81,51 @@ export function toggleTaskComplete(taskId: string): void {
     const task = state.tasks.find((item) => item.id === taskId);
     if (!task) return;
     task.completed = !task.completed;
+    notify();
+}
+
+// add a new exam, lab, or assignment to a course
+export function addEvaluation(
+    courseId: string,
+    title: string,
+    weight: number,
+    dueDate: string,
+    score?: number,
+): void {
+    const newEval: Evaluation = {
+        id: crypto.randomUUID(),
+        courseId,
+        title: title.trim(),
+        weight,
+        dueDate,
+        score,
+        status: score !== undefined ? "graded" : "upcoming",
+    };
+    state.evaluations.push(newEval);
+    notify();
+}
+
+// update or clear the grade for an evaluation
+export function updateEvaluationScore(
+    evaluationId: string,
+    score?: number,
+): void {
+    const ev = state.evaluations.find((item) => item.id === evaluationId);
+    if (!ev) return;
+    ev.score = score;
+    ev.status = score !== undefined ? "graded" : "upcoming";
+    notify();
+}
+
+// delete an evaluation and unlink any tasks that pointed to it
+export function deleteEvaluation(evaluationId: string): void {
+    state.evaluations = state.evaluations.filter(
+        (ev) => ev.id !== evaluationId,
+    );
+    for (const task of state.tasks) {
+        if (task.evaluationId === evaluationId) {
+            task.evaluationId = undefined;
+        }
+    }
     notify();
 }
