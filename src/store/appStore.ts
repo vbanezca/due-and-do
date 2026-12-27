@@ -129,3 +129,47 @@ export function deleteEvaluation(evaluationId: string): void {
     }
     notify();
 }
+
+// edit an existing task
+export function updateTask(
+    taskId: string,
+    updates: {
+        title?: string;
+        courseId?: string;
+        evaluationId?: string;
+        dueDate?: string;
+        estimatedMinutes?: number;
+    },
+): void {
+    const task = state.tasks.find((item) => item.id === taskId);
+    if (!task) return;
+
+    if (updates.title !== undefined) task.title = updates.title.trim();
+    if (updates.courseId !== undefined) task.courseId = updates.courseId;
+    if ("evaluationId" in updates) task.evaluationId = updates.evaluationId;
+    if (updates.dueDate !== undefined) task.dueDate = updates.dueDate;
+    if (updates.estimatedMinutes !== undefined) {
+        task.estimatedMinutes = updates.estimatedMinutes;
+    }
+
+    notify();
+}
+
+//delete a task and return it so the ui can offer an undo button
+export function deleteTask(taskId: string): Task | null {
+    const index = state.tasks.findIndex((item) => item.id === taskId);
+    if (index === -1) return null;
+
+    const [removed] = state.tasks.splice(index, 1);
+    notify();
+    return removed;
+}
+
+// put a deleted task back if the user clicks undo
+export function restoreTask(task: Task): void {
+    const exists = state.tasks.some((item) => item.id === task.id);
+    if (exists) return;
+
+    state.tasks.push(task);
+    notify();
+}
