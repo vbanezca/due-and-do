@@ -1,0 +1,132 @@
+/* full tasks view, filters, and search bar */
+
+.tasks-view {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+}
+
+.tasks-panel {
+    padding: var(--space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.tasks-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+}
+
+.tasks-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.tasks-tabs {
+    display: inline-flex;
+    gap: 6px;
+    padding: 4px;
+    border-radius: 10px;
+    background: rgba(145, 104, 75, 0.12);
+    border: 1.5px solid rgba(93, 64, 50, 0.25);
+}
+
+.tasks-tab {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: #36241d;
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.tasks-tab.is-active {
+    background: #f3dfb8;
+    box-shadow: inset 0 0 0 1.5px var(--metal-bronze);
+}
+
+.tasks-select {
+    min-width: 170px;
+}
+
+.tasks-search {
+    flex: 1;
+    min-width: 180px;
+}
+
+.tasks-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.tasks-empty-filter {
+    padding: var(--space-4);
+    text-align: center;
+}
+
+.task-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.5);
+    border: 1.5px solid rgba(93, 64, 50, 0.18);
+}
+
+.task-item--done .task-item__title {
+    text-decoration: line-through;
+    opacity: 0.6;
+}
+
+.task-item__check {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    flex: 1;
+    cursor: pointer;
+}
+
+.task-checkbox {
+    width: 18px;
+    height: 18px;
+    accent-color: #91684b;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.task-item__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.task-item__title {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: #36241d;
+}
+
+.task-item__meta {
+    font-size: 0.8rem;
+}
+
+.task-item__actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}}
