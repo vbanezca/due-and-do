@@ -15,7 +15,7 @@ export function createLogoSvg(extraClass = ""): string {
                 text-anchor="middle"
                 fill="url(#logo-indigo-gradient)"
             >
-                due <tspan font-size="48" dy="3">&amp;</tspan><tspan dy="-3"> do</tspan>
+                due <tspan class="brand-logo__amp" dy="2">&amp;</tspan><tspan dy="-2"> do</tspan>
             </text>
         </svg>
         `;

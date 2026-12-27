@@ -93,23 +93,28 @@ kbd {
     max-width: 230px;
     height: auto;
     overflow: visible;
-    filter: blur(
-        drop-shadow(0 2px 0 rgba(61, 42, 35, 0.45))
-            drop-shadow(0 5px 10px rgba(54, 36, 29, 0.28))
-    );
+    filter: drop-shadow(0 2px 0 rgba(61, 42, 35, 0.45))
+        drop-shadow(0 5px 10px rgba(54, 36, 29, 0.28));
 }
 
 .brand-logo__text {
     font-family: var(--font-display);
-    font-style: italic;
-    font-weight: 800;
-    font-size: 56px;
-    letter-spacing: -0.03em;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 4rem;
+    letter-spacing: 0.01em;
     paint-order: stroke fill;
     stroke: var(--logo-contour);
-    stroke-width: 7px;
+    stroke-width: 9px;
     stroke-linejoin: round;
-    stroke-linecap: round;
+    filter: drop-shadow(0 3px 4px rgba(44, 33, 80, 0.28));
+}
+
+.brand-logo__amp {
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-style: italic;
+    font-weight: 700;
+    font-size: 3.6rem;
 }
 
 /* Pure-CSS fallback if rendering the wordmark as HTML text instead of SVG.
@@ -134,10 +139,8 @@ kbd {
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    filter: blur(
-        drop-shadow(0 2px 0 rgba(61, 42, 35, 0.45))
-            drop-shadow(0 4px 8px rgba(54, 36, 29, 0.24))
-    );
+    filter: drop-shadow(0 2px 0 rgba(61, 42, 35, 0.45))
+        drop-shadow(0 4px 8px rgba(54, 36, 29, 0.24));
 }
 
 .brand-logo-css::before {

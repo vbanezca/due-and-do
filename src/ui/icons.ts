@@ -1,5 +1,5 @@
 import bookOpen from "lucide-static/icons/book-open.svg?raw";
-import squareCheck from "lucide-static/icons/sqaure-check.svg?raw";
+import squareCheck from "lucide-static/icons/square-check.svg?raw";
 import timer from "lucide-static/icons/timer.svg?raw";
 import clipboardCheck from "lucide-static/icons/clipboard-check.svg?raw";
 

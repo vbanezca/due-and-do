@@ -27,7 +27,8 @@
     border-radius: 50% 50% 0 0 / 100% 100% 0 0;
     border: 5px solid var(--metal-bronze);
     border-bottom: none;
-    box-shadow:inset        0 0 0 2px var(--metal-lead),
+    box-shadow:
+        0 0 0 2px var(--metal-lead),
         inset 0 0 0 2px var(--metal-lead);
     overflow: hidden;
 }
@@ -69,7 +70,7 @@
     transform: translateX(-50%);
     background: #b7dcf2;
     clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
-    filter:blur(        drop-shadow(1.5px 0 0 var(--metal-lead))
+    filter: drop-shadow(1.5px 0 0 var(--metal-lead))
         drop-shadow(-1.5px 0 0 var(--metal-lead))
         drop-shadow(0 1.5px 0 var(--metal-lead))
         drop-shadow(0 -1.5px 0 var(--metal-lead));
@@ -84,7 +85,8 @@
     height: 34px;
     border-radius: 50%;
     border: 3px solid var(--metal-bronze);
-    box-shadow:inset        0 0 0 2px var(--metal-lead),
+    box-shadow:
+        0 0 0 2px var(--metal-lead),
         inset 0 0 0 1.5px var(--metal-lead);
     background: repeating-conic-gradient(
         #fde0ea 0deg 22.5deg,
@@ -168,7 +170,8 @@
     border-radius: 50% 50% 0 0 / 100% 100% 0 0;
     border: 3.5px solid var(--metal-bronze);
     border-bottom: none;
-    box-shadow:inset        0 0 0 1.5px var(--metal-lead),
+    box-shadow:
+        0 0 0 1.5px var(--metal-lead),
         inset 0 0 0 1.5px var(--metal-lead);
     background: rgba(252, 247, 238, 0.55);
 }
@@ -183,7 +186,7 @@
     transform: translateX(-50%);
     background: #d4bcf2;
     clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
-    filter:blur(        drop-shadow(1.5px 0 0 var(--metal-lead))
+    filter: drop-shadow(1.5px 0 0 var(--metal-lead))
         drop-shadow(-1.5px 0 0 var(--metal-lead))
         drop-shadow(0 1.5px 0 var(--metal-lead))
         drop-shadow(0 -1.5px 0 var(--metal-lead));
@@ -226,7 +229,7 @@
     height: 22px;
     background: #a9b6ee;
     clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
-    filter:blur(        drop-shadow(1.5px 0 0 var(--metal-lead))
+    filter: drop-shadow(1.5px 0 0 var(--metal-lead))
         drop-shadow(-1.5px 0 0 var(--metal-lead))
         drop-shadow(0 1.5px 0 var(--metal-lead))
         drop-shadow(0 -1.5px 0 var(--metal-lead));
@@ -248,7 +251,8 @@
     background: #f0ecf2;
     border-top: 5px solid var(--metal-bronze);
     border-bottom: 4px solid var(--metal-bronze);
-    box-shadow:inset        0 -2px 0 var(--metal-lead),
+    box-shadow:
+        0 -2px 0 var(--metal-lead),
         0 2px 0 var(--metal-lead);
 }
 
@@ -333,7 +337,7 @@
     height: 20px;
     background: #96d2ec;
     clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
-    filter:blur(        drop-shadow(1.5px 0 0 var(--metal-lead))
+    filter: drop-shadow(1.5px 0 0 var(--metal-lead))
         drop-shadow(-1.5px 0 0 var(--metal-lead))
         drop-shadow(0 1.5px 0 var(--metal-lead))
         drop-shadow(0 -1.5px 0 var(--metal-lead));
@@ -348,7 +352,8 @@
     border-radius: 50%;
     background: #9bd1ea;
     border: 3.5px solid var(--metal-bronze);
-    box-shadow:inset        0 0 0 1.5px var(--metal-lead),
+    box-shadow:
+        0 0 0 1.5px var(--metal-lead),
         inset 0 0 0 1.5px var(--metal-lead);
     z-index: 2;
 }
@@ -395,11 +400,32 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
-    background:fixed        radial-gradient(circle at 50% 18%, rgba(215, 242, 252, 0.55), transparent 45%),
-        radial-gradient(circle at 12% 15%, rgba(137, 155, 212, 0.55), transparent 48%),
-        radial-gradient(circle at 88% 15%, rgba(217, 164, 189, 0.45), transparent 48%),
-        radial-gradient(circle at 15% 85%, rgba(122, 184, 201, 0.45), transparent 50%),
-        radial-gradient(circle at 85% 85%, rgba(124, 99, 166, 0.45), transparent 50%),
+    background:
+        radial-gradient(
+            circle at 50% 18%,
+            rgba(215, 242, 252, 0.55),
+            transparent 45%
+        ),
+        radial-gradient(
+            circle at 12% 15%,
+            rgba(137, 155, 212, 0.55),
+            transparent 48%
+        ),
+        radial-gradient(
+            circle at 88% 15%,
+            rgba(217, 164, 189, 0.45),
+            transparent 48%
+        ),
+        radial-gradient(
+            circle at 15% 85%,
+            rgba(122, 184, 201, 0.45),
+            transparent 50%
+        ),
+        radial-gradient(
+            circle at 85% 85%,
+            rgba(124, 99, 166, 0.45),
+            transparent 50%
+        ),
         linear-gradient(180deg, #b8b3dc 0%, #d8c7dc 52%, #e8c29e 100%);
     filter: url(#stained-glass-noise);
 }

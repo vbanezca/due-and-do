@@ -73,7 +73,7 @@
     --logo-fill-top: #6a569c;
     --logo-fill-mid: #4f3d7a;
     --logo-fill-bottom: #36285c;
-    --logo-contour: #fffdf8;
+    --logo-contour: #2c2150;
 
     --butterfly-solid: #ffffff; /* Strictly opaque vector butterflies */
     --butterfly-shadow: rgba(54, 36, 29, 0.36);
@@ -81,7 +81,7 @@
     /* ------------------------------------------------------------------------
     E. typography stacks & scale
      ------------------------------------------------------------------------ */
-    --font-display: "Playfair Display", "Fraunces", Georgia, serif;
+    --font-display: "Pacifico", "Playfair Display", serif;
     --font-serif: "Cormorant Garamond", "Lora", Georgia, serif;
     --font-sans:
         "Plus Jakarta Sans", "DM Sans", system-ui, -apple-system, sans-serif;
