@@ -3,16 +3,21 @@ import {
     deleteTask,
     getState,
     loadDemoData,
+    restoreTask,
     toggleTaskComplete,
+    updateTask,
 } from "../store/appStore";
 import { rankTasksByROI } from "../engine/priorityEngine";
 import { resolveCourseColor } from "../constants/courseColors";
+import type { Task } from "../types/models";
 
 type StatusFilter = "all" | "active" | "done";
 
 let statusFilter: StatusFilter = "all";
 let courseFilter = "all";
 let searchQuery = "";
+let lastDeletedTask: Task | null = null;
+let undoTimerId: number | null = null;
 
 export function renderTasks(container: HTMLElement): void {
     const state = getState();
@@ -87,6 +92,16 @@ export function renderTasks(container: HTMLElement): void {
                                         ? `<span class="glass-pane glass-pill" data-course-color="${color}">${course.code}</span>`
                                         : ""
                                 }
+
+                                <button 
+                                    type="button"
+                                    class="task-edit-btn"
+                                    data-edit-task="${task.id}"
+                                    title="Edit task"
+                                >
+                                    Edit
+                                </button>
+
                                 <button
                                     type="button"
                                     class="eval-delete-btn"
@@ -217,6 +232,86 @@ export function renderTasks(container: HTMLElement): void {
                     </ul>
                 </div>
             </section>
+            ${
+                lastDeletedTask
+                    ? `
+                    <div class="undo-toast bronze-frame" role="status">
+                        <div class="parchment-panel undo-toast__body">
+                            <span>Deleted "${lastDeletedTask.title}"</span>
+                            <button type="button" id="undo-delete-btn" class="bronze-btn bronze-btn--amber bronze-btn--compact">
+                                Undo
+                            </button>
+                        </div>
+                    </div>
+                    `
+                    : ""
+            }
+
+            <dialog id="edit-task-dialog" class="eval-dialog bronze-frame">
+                <div class="parchment-panel eval-dialog__body">
+                    <header class="eval-dialog__header">
+                        <h3 class="heading-panel">Edit Task</h3>
+                        <button type="button" id="close-edit-task" class="eval-delete-btn" aria-label="Close">
+                            &times;
+                        </button>
+                    </header>
+
+                    <form id="edit-task-form" class="eval-dialog__form">
+                        <input type="hidden" id="edit-task-id" />
+
+                        <label class="eval-field">
+                            <span>Title</span>
+                            <input type="text" id="edit-task-title" class="input" required />
+                        </label>
+
+                        <label class="eval-field">
+                            <span>Course</span>
+                            <select id="edit-task-course" class="input" required>
+                                ${state.courses
+                                    .map(
+                                        (c) =>
+                                            `<option value="${c.id}">${c.code} - ${c.name}</option>`,
+                                    )
+                                    .join("")}
+                            </select>
+                        </label>
+
+                        <label class="eval-field">
+                            <span>Linked Evaluation (optional)</span>
+                            <select id="edit-task-eval" class="input">
+                                <option value="">None</option>
+                                ${state.evaluations
+                                    .map(
+                                        (ev) =>
+                                            `<option value="${ev.id}">${ev.title} (${ev.weight}%)</option>`,
+                                    )
+                                    .join("")}
+                            </select>
+                        </label>
+
+                        <div class="eval-field-row">
+                            <label class="eval-field">
+                                <span>Due Date</span>
+                                <input type="date" id="edit-task-due" class="input" required />
+                            </label>
+
+                            <label class="eval-field">
+                                <span>Est. Minutes</span>
+                                <input type="number" id="edit-task-minutes" class="input" min="5" step="5" required />
+                            </label>
+                        </div>
+
+                        <div class="eval-dialog__actions">
+                            <button type="button" id="cancel-edit-task" class="bronze-btn bronze-btn--ivory">
+                                Cancel
+                            </button>
+                            <button type="submit" class="bronze-btn bronze-btn--amber">
+                                Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </dialog>
         </div>
     `;
 
@@ -307,13 +402,120 @@ export function renderTasks(container: HTMLElement): void {
         }
     });
 
-    // delete task
+    // delete task and show undo toast for 5 seconds
     container
         .querySelectorAll<HTMLButtonElement>("[data-delete-task]")
         .forEach((btn) => {
             btn.addEventListener("click", () => {
                 const id = btn.dataset.deleteTask;
-                if (id) deleteTask(id);
+                if (!id) return;
+                const removed = deleteTask(id);
+                if (!removed) return;
+
+                lastDeletedTask = removed;
+                if (undoTimerId !== null) window.clearTimeout(undoTimerId);
+                undoTimerId = window.setTimeout(() => {
+                    lastDeletedTask = null;
+                    undoTimerId = null;
+                    renderTasks(container);
+                }, 5000);
+
+                renderTasks(container);
             });
         });
+
+    // undo button
+    container
+        .querySelector("#undo-delete-btn")
+        ?.addEventListener("click", () => {
+            if (!lastDeletedTask) return;
+            const toRestore = lastDeletedTask;
+            lastDeletedTask = null;
+            if (undoTimerId !== null) {
+                window.clearTimeout(undoTimerId);
+                undoTimerId = null;
+            }
+            restoreTask(toRestore);
+        });
+
+    // edit task modal
+    const editDialog =
+        container.querySelector<HTMLDialogElement>("#edit-task-dialog");
+    const editForm =
+        container.querySelector<HTMLFormElement>("#edit-task-form");
+    const editIdInput =
+        container.querySelector<HTMLInputElement>("#edit-task-id");
+    const editTitleInput =
+        container.querySelector<HTMLInputElement>("#edit-task-title");
+    const editCourseSelect =
+        container.querySelector<HTMLSelectElement>("#edit-task-course");
+    const editEvalSelect =
+        container.querySelector<HTMLSelectElement>("#edit-task-eval");
+    const editDueInput =
+        container.querySelector<HTMLInputElement>("#edit-task-due");
+    const editMinutesInput =
+        container.querySelector<HTMLInputElement>("#edit-task-minutes");
+
+    container
+        .querySelectorAll<HTMLButtonElement>("[data-edit-task]")
+        .forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const id = btn.dataset.editTask;
+                const task = state.tasks.find((item) => item.id === id);
+                if (
+                    !task ||
+                    !editDialog ||
+                    !editIdInput ||
+                    !editTitleInput ||
+                    !editCourseSelect ||
+                    !editEvalSelect ||
+                    !editDueInput ||
+                    !editMinutesInput
+                ) {
+                    return;
+                }
+
+                editIdInput.value = task.id;
+                editTitleInput.value = task.title;
+                editCourseSelect.value = task.courseId;
+                editEvalSelect.value = task.evaluationId ?? "";
+                editDueInput.value = task.dueDate;
+                editMinutesInput.value = String(task.estimatedMinutes);
+                editDialog.showModal();
+            });
+        });
+
+    container
+        .querySelector("#close-edit-task")
+        ?.addEventListener("click", () => editDialog?.close());
+
+    container
+        .querySelector("#cancel-edit-task")
+        ?.addEventListener("click", () => editDialog?.close());
+
+    editForm?.addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (
+            !editIdInput ||
+            !editTitleInput ||
+            !editCourseSelect ||
+            !editEvalSelect ||
+            !editDueInput ||
+            !editMinutesInput
+        ) {
+            return;
+        }
+
+        const minutes = Number(editMinutesInput.value);
+        if (Number.isNaN(minutes) || minutes <= 0) return;
+
+        updateTask(editIdInput.value, {
+            title: editTitleInput.value,
+            courseId: editCourseSelect.value,
+            evaluationId: editEvalSelect.value || undefined,
+            dueDate: editDueInput.value,
+            estimatedMinutes: minutes,
+        });
+        editDialog?.close();
+    });
 }

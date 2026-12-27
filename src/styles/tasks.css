@@ -129,4 +129,36 @@
     align-items: center;
     gap: 8px;
     flex-shrink: 0;
-}}
+}
+
+.task-edit-btn {
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1.5px solid var(--metal-bronze);
+    background: rgba(252, 246, 235, 0.9);
+    color: #36241d;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.task-edit-btn:hover {
+    background: #f3dfb8;
+}
+
+/* floating undo bar at bottom right */
+.undo-toast {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 40;
+}
+
+.undo-toast__body {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    font-size: 0.88rem;
+    font-weight: 600;
+}
