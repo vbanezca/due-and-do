@@ -173,3 +173,32 @@ export function restoreTask(task: Task): void {
     state.tasks.push(task);
     notify();
 }
+
+// save a finished focus session and add the minutes to the task
+export function recordFocusSession(
+    taskId: string,
+    durationMinutes: number,
+    goalNote: string,
+    interruptions: number,
+): void {
+    const task = state.tasks.find((item) => item.id === taskId);
+    if (!task) return;
+
+    task.actualMinutes += durationMinutes;
+    const endedAt = Date.now();
+    const startedAt = endedAt - durationMinutes * 60 * 1000;
+
+    state.sessions.push({
+        id: crypto.randomUUID(),
+        courseId: task.courseId,
+        taskId: task.id,
+        goalNote: goalNote.trim(),
+        plannedMinutes: durationMinutes,
+        actualMinutes: durationMinutes,
+        startedAt,
+        endedAt,
+        interruptions,
+    });
+
+    notify();
+}

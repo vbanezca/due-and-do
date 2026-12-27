@@ -112,7 +112,7 @@ export function renderTasks(container: HTMLElement): void {
                                 </button>
                             </div>
                         </li>
-                    `;
+                        `;
                   })
                   .join("");
 

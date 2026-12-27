@@ -1,0 +1,103 @@
+/* focus timer view, svg progress ring, and session log */
+
+.focus-view {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+}
+
+.focus-panel,
+.focus-log-panel {
+    padding: var(--space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.focus-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}
+
+.focus-presets {
+    display: inline-flex;
+    gap: 6px;
+    padding: 4px;
+    border-radius: 10px;
+    background: rgba(145, 104, 75, 0.12);
+    border: 1.5px solid rgba(93, 64, 50, 0.25);
+}
+
+.focus-setup {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--space-3);
+}
+
+.focus-ring-wrap {
+    position: relative;
+    width: 220px;
+    height: 220px;
+    margin: var(--space-2) auto;
+    display: grid;
+    place-items: center;
+}
+
+.focus-ring {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+.focus-ring__track {
+    fill: rgba(255, 255, 255, 0.45);
+    stroke: rgba(145, 104, 75, 0.25);
+    stroke-width: 12;
+}
+
+.focus-ring__fill {
+    fill: none;
+    stroke: var(--metal-bronze, #91684b);
+    stroke-width: 12;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.25s linear;
+}
+
+.focus-time-readout {
+    position: absolute;
+    font-size: 2.4rem;
+    font-weight: 700;
+    color: #36241d;
+    letter-spacing: 0.03em;
+}
+
+.focus-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
+}
+
+.focus-log-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.focus-log-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.45);
+    border: 1px solid rgba(93, 64, 50, 0.18);
+    font-size: 0.9rem;
+}

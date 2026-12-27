@@ -1,20 +1,18 @@
-import { getState } from "../store/appStore";
+import { getState, loadDemoData, recordFocusSession } from "../store/appStore";
+import { FocusTimer, formatTime } from "../engine/focusTimer";
+import { playFocusChime } from "../engine/soundChime";
 
 let timerInterval: number | null = null;
-let targetEndTime: number | null = null;
-let remainingSeconds = 25 * 60;
-let isRunning = false;
+let selectedMinutes = 25;
+let timer = new FocusTimer(selectedMinutes);
+let sessionSaved = false;
 let interruptions = 0;
 let selectedTaskId = "";
 let goalNote = "";
 const DEFAULT_TITLE = "due & do";
 
-function formatTime(totalSeconds: number): string {
-    const safeSeconds = Math.max(0, totalSeconds);
-    const minutes = Math.floor(safeSeconds / 60);
-    const seconds = safeSeconds % 60;
-    return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
-}
+const RING_RADIUS = 88;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
 function clearTimerLoop(): void {
     if (timerInterval !== null) {
@@ -33,78 +31,159 @@ export function renderFocus(container: HTMLElement): void {
 
     const activeTask = activeTasks.find((t) => t.id === selectedTaskId);
 
+    const snap = timer.getSnapshot();
+    const progress =
+        snap.durationMs > 0 ? 1 - snap.remainingMs / snap.durationMs : 0;
+    const dashOffset = RING_CIRCUMFERENCE * (1 - progress);
+
+    const recentSessionsHtml =
+        state.sessions.length === 0
+            ? `<li class="meta-text">No completed focus sessions yet.</li>`
+            : [...state.sessions]
+                  .slice(-5)
+                  .reverse()
+                  .map((s) => {
+                      const task = state.tasks.find((t) => t.id === s.taskId);
+                      const title = task ? task.title : "Study session";
+                      return `
+                        <li class="focus-log-item">
+                            <span><strong>${title}</strong>${s.goalNote ? ` - ${s.goalNote}` : ""}</span>
+                            <span class="meta-text lining-nums">
+                                ${s.actualMinutes}m &middot; ${s.interruptions} int.
+                            </span>
+                        </li>
+                    `;
+                  })
+                  .join("");
+
     container.innerHTML = `
-        <section class="card focus-card">
-            <h2>Focus Timer</h2>
-
-            ${
-                activeTasks.length === 0
-                    ? `<p>No active tasks available. Add a task or load the demo semester on the Dashboard first.</p>`
-                    : `
-                        <div class="grid-2">
-                            <label>
-                                <span>Task</span>
-                                <select id="focus-task-select" class="input" ${isRunning ? "disabled" : ""}>
-                                    ${activeTasks
-                                        .map((task) => {
-                                            const course = state.courses.find(
-                                                (c) => c.id === task.courseId,
-                                            );
-                                            const code = course
-                                                ? course.code
-                                                : "COURSE";
-                                            const isSelected =
-                                                task.id === selectedTaskId
-                                                    ? "selected"
-                                                    : "";
-                                            return `<option value="${task.id}" ${isSelected}>${code} — ${task.title}</option>`;
-                                        })
-                                        .join("")}
-                                </select>
-                            </label>
-
-                            <label>
-                                <span>Session Goal</span>
-                                <input
-                                    type="text"
-                                    id="focus-goal-input"
-                                    class="input"
-                                    placeholder="What will you finish in this block?"
-                                    value="${goalNote}"
-                                    ${isRunning ? "disabled" : ""}
-                                />
-                            </label>
+        <div class="focus-view">
+            <section class="bronze-frame">
+                <div class="parchment-panel focus-panel">
+                    <header class="focus-header">
+                        <h2 class="heading-panel">Focus Timer</h2>
+                        <div class="focus-presets">
+                            ${[15, 25, 50]
+                                .map(
+                                    (mins) => `
+                                <button
+                                    type="button"
+                                    class="tasks-tab ${selectedMinutes === mins ? "is-active" : ""}"
+                                    data-preset-mins="${mins}"
+                                    ${snap.running ? "disabled" : ""}
+                                >
+                                    ${mins}m
+                                </button>
+                            `,
+                                )
+                                .join("")}
                         </div>
+                    </header>
 
-                        <div class="timer-display" id="timer-display">
-                            ${formatTime(remainingSeconds)}
-                        </div>
+                    ${
+                        activeTasks.length === 0
+                            ? `
+                            <p>No active tasks available. Add a task or load the demo semester first.</p>
+                            <button type="button" id="focus-load-demo" class="bronze-btn bronze-btn--amber">
+                                Load Demo Semester
+                            </button>
+                            `
+                            : `
+                                <div class="focus-setup">
+                                    <label class="eval-field">
+                                        <span>Task</span>
+                                        <select id="focus-task-select" class="input" ${snap.running ? "disabled" : ""}>
+                                            ${activeTasks
+                                                .map((task) => {
+                                                    const course =
+                                                        state.courses.find(
+                                                            (c) =>
+                                                                c.id ===
+                                                                task.courseId,
+                                                        );
+                                                    const code = course
+                                                        ? course.code
+                                                        : "COURSE";
+                                                    const isSelected =
+                                                        task.id ===
+                                                        selectedTaskId
+                                                            ? "selected"
+                                                            : "";
+                                                    return `<option value="${task.id}" ${isSelected}>${code} — ${task.title}</option>`;
+                                                })
+                                                .join("")}
+                                        </select>
+                                    </label>
 
-                        <p class="focus-meta">
-                            Interruptions: <strong id="interruption-count">${interruptions}</strong>
-                        </p>
+                                    <label class="eval-field">
+                                        <span>Session Goal</span>
+                                        <input
+                                            type="text"
+                                            id="focus-goal-input"
+                                            class="input"
+                                            placeholder="What will you finish in this block?"
+                                            value="${goalNote}"
+                                            ${snap.running ? "disabled" : ""}
+                                        />
+                                    </label>
+                                </div>
 
-                        <div class="focus-controls">
-                            <button id="focus-toggle-btn" class="btn btn-primary">
-                                ${isRunning ? "Pause" : "Start Focus"}
-                            </button>
-                            <button id="focus-reset-btn" class="btn">
-                                Reset
-                            </button>
-                            <button id="focus-distraction-btn" class="btn" ${!isRunning ? "disabled" : ""}>
-                                +1 Distraction
-                            </button>
-                        </div>
-                    `
-            }
-        </section>
+                                <div class="focus-ring-wrap">
+                                    <svg class="focus-ring" viewBox="0 0 210 210" aria-hidden="true">
+                                        <circle class="focus-ring__track" cx="105" cy="105" r="${RING_RADIUS}" />
+                                        <circle
+                                            id="focus-ring-progress"
+                                            class="focus-ring__fill"
+                                            cx="105"
+                                            cy="105"
+                                            r="${RING_RADIUS}"
+                                            stroke-dasharray="${RING_CIRCUMFERENCE}"
+                                            stroke-dashoffset="${dashOffset}"
+                                        />
+                                    </svg>
+                                    <div class="focus-time-readout lining-nums" id="timer-display">
+                                        ${formatTime(snap.remainingMs)}
+                                    </div>
+                                </div>
+
+                                <div class="focus-controls">
+                                    <button id="focus-toggle-btn" class="bronze-btn bronze-btn--amber">
+                                        ${snap.running ? "Pause" : snap.finished ? "Restart" : "Start Focus"}
+                                    </button>
+                                    <button id="focus-reset-btn" class="bronze-btn bronze-btn--ivory">
+                                        Reset
+                                    </button>
+                                    <button id="focus-distraction-btn" class="bronze-btn bronze-btn--ivory" ${!snap.running ? "disabled" : ""}>
+                                        +1 Distraction &middot; <span id="interruption-count" class="lining-nums">${interruptions}</span>
+                                    </button>
+                                </div>
+                            `
+                    }
+                </div>
+            </section>
+
+            <section class="bronze-frame">
+                <div class="parchment-panel focus-log-panel">
+                    <h3 class="heading-panel">Recent Sessions</h3>
+                    <ul class="focus-log-list">
+                        ${recentSessionsHtml}
+                    </ul>
+                </div>
+            </section>
+        </div>
     `;
 
     if (activeTasks.length === 0) {
+        container
+            .querySelector("#focus-load-demo")
+            ?.addEventListener("click", () => loadDemoData());
         return;
     }
 
     const displayEl = container.querySelector<HTMLElement>("#timer-display");
+    const ringEl = container.querySelector<SVGCircleElement>(
+        "#focus-ring-progress",
+    );
     const taskSelect =
         container.querySelector<HTMLSelectElement>("#focus-task-select");
     const goalInput =
@@ -121,11 +200,19 @@ export function renderFocus(container: HTMLElement): void {
     );
 
     const updateUI = (): void => {
-        const formatted = formatTime(remainingSeconds);
+        const current = timer.getSnapshot();
+        const formatted = formatTime(current.remainingMs);
+
         if (displayEl) {
             displayEl.textContent = formatted;
         }
-        if (isRunning && activeTask) {
+        if (ringEl && current.durationMs > 0) {
+            const pct = 1 - current.remainingMs / current.durationMs;
+            ringEl.style.strokeDashoffset = String(
+                RING_CIRCUMFERENCE * (1 - pct),
+            );
+        }
+        if (current.running && activeTask) {
             document.title = `${formatted} · ${activeTask.title} — ${DEFAULT_TITLE}`;
         } else {
             document.title = DEFAULT_TITLE;
@@ -135,22 +222,39 @@ export function renderFocus(container: HTMLElement): void {
     const startTick = (): void => {
         clearTimerLoop();
         timerInterval = window.setInterval(() => {
-            if (targetEndTime === null) {
-                return;
-            }
-            const msLeft = targetEndTime - Date.now();
-            remainingSeconds = Math.max(0, Math.ceil(msLeft / 1000));
+            const current = timer.getSnapshot();
             updateUI();
 
-            if (remainingSeconds === 0) {
+            if (current.finished && !sessionSaved) {
+                sessionSaved = true;
                 clearTimerLoop();
-                isRunning = false;
-                targetEndTime = null;
                 document.title = `Done! — ${DEFAULT_TITLE}`;
-                renderFocus(container);
+                playFocusChime();
+                recordFocusSession(
+                    selectedTaskId,
+                    selectedMinutes,
+                    goalNote,
+                    interruptions,
+                );
             }
         }, 250);
     };
+
+    // 15m / 25m / 50m preset buttons
+    container
+        .querySelectorAll<HTMLButtonElement>("[data-preset-mins]")
+        .forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const mins = Number(btn.dataset.presetMins);
+                if (Number.isNaN(mins)) return;
+                clearTimerLoop();
+                selectedMinutes = mins;
+                sessionSaved = false;
+                timer.reset(mins);
+                document.title = DEFAULT_TITLE;
+                renderFocus(container);
+            });
+        });
 
     taskSelect?.addEventListener("change", () => {
         selectedTaskId = taskSelect.value;
@@ -161,32 +265,26 @@ export function renderFocus(container: HTMLElement): void {
     });
 
     toggleBtn?.addEventListener("click", () => {
-        if (isRunning) {
-            isRunning = false;
+        const current = timer.getSnapshot();
+        if (current.running) {
+            timer.pause();
             clearTimerLoop();
-            if (targetEndTime !== null) {
-                remainingSeconds = Math.max(
-                    0,
-                    Math.ceil((targetEndTime - Date.now()) / 1000),
-                );
-            }
-            targetEndTime = null;
+            document.title = DEFAULT_TITLE;
         } else {
-            isRunning = true;
-            if (remainingSeconds === 0) {
-                remainingSeconds = 25 * 60;
+            if (current.finished) {
+                timer.reset(selectedMinutes);
+                sessionSaved = false;
             }
-            targetEndTime = Date.now() + remainingSeconds * 1000;
+            timer.start();
             startTick();
         }
         renderFocus(container);
     });
 
     resetBtn?.addEventListener("click", () => {
-        isRunning = false;
         clearTimerLoop();
-        targetEndTime = null;
-        remainingSeconds = 25 * 60;
+        timer.reset(selectedMinutes);
+        sessionSaved = false;
         interruptions = 0;
         document.title = DEFAULT_TITLE;
         renderFocus(container);
@@ -199,7 +297,7 @@ export function renderFocus(container: HTMLElement): void {
         }
     });
 
-    if (isRunning) {
+    if (snap.running) {
         updateUI();
         startTick();
     }
