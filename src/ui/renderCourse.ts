@@ -1,5 +1,6 @@
 import {
     addCourse,
+    addEvaluation,
     deleteCourse,
     deleteEvaluation,
     getState,
@@ -154,6 +155,14 @@ export function renderCourses(container: HTMLElement): void {
                                                 <ul class="eval-list">
                                                     ${evalRowsHtml}
                                                 </ul>
+
+                                                <footer class="course-card__footer">
+                                                    <button
+                                                        type="button" class="bronze-btn bronze-btn--amber bronze-btn--compact"
+                                                        data-open-eval-modal="${course.id}">
+                                                        + Add evaluation
+                                                    </button>
+                                                </footer>
                                             </div>
                                         </article>
                                     `;
@@ -161,6 +170,51 @@ export function renderCourses(container: HTMLElement): void {
                               .join("")
                 }
             </section>
+            <dialog id="add-eval-dialog" class="eval-dialog bronze-frame">
+                <div class="parchment-panel eval-dialog__body">
+                    <header class="eval-dialog__header">
+                        <h3 class="heading-panel">Add Evaluation</h3>
+                        <button type="button" id="close-eval-dialog" class="eval-delete-btn" aria-label="Close">
+                            &times;
+                        </button>
+                    </header>
+
+                    <form id="add-eval-form" class="eval-dialog__form">
+                        <input type="hidden" id="eval-course-id" />
+
+                        <label class="eval-field">
+                            <span>Title</span>
+                            <input type="text" id="eval-title" class="input" placeholder="e.g. Midterm Exam" required />
+                        </label>
+
+                        <div class="eval-field-row">
+                            <label class="eval-field">
+                                <span>Weight (%)</span>
+                                <input type="number" id="eval-weight" class="input" min="1" max="100" value="20" required />
+                            </label>
+
+                            <label class="eval-field">
+                                <span>Score (%) optional</span>
+                                <input type="number" id="eval-score" class="input" min="0" max="100" step="0.5" placeholder="--" />
+                            </label>
+                        </div>
+
+                        <label class="eval-field">
+                            <span>Due Date</span>
+                            <input type="date" id="eval-due" class="input" required />
+                        </label>
+
+                        <div class="eval-dialog__actions">
+                            <button type="button" id="cancel-eval-dialog" class="bronze-btn bronze-btn--ivory">
+                                Cancel
+                            </button>
+                            <button type="submit" class="bronze-btn bronze-btn--amber">
+                                Save Evaluation
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </dialog>
         </div>
     `;
 
@@ -232,4 +286,64 @@ export function renderCourses(container: HTMLElement): void {
                 updateEvaluationScore(id, score);
             });
         });
+    // open and submit the add evaluation modal
+    const evalDialog =
+        container.querySelector<HTMLDialogElement>("#add-eval-dialog");
+    const evalForm = container.querySelector<HTMLFormElement>("#add-eval-form");
+    const evalCourseInput =
+        container.querySelector<HTMLInputElement>("#eval-course-id");
+
+    container
+        .querySelectorAll<HTMLButtonElement>("[data-open-eval-modal]")
+        .forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const courseId = btn.dataset.openEvalModal;
+                if (!courseId || !evalDialog || !evalCourseInput) return;
+                evalCourseInput.value = courseId;
+                evalDialog.showModal();
+            });
+        });
+
+    container
+        .querySelector("#close-eval-dialog")
+        ?.addEventListener("click", () => evalDialog?.close());
+
+    container
+        .querySelector("#cancel-eval-dialog")
+        ?.addEventListener("click", () => evalDialog?.close());
+
+    evalForm?.addEventListener("submit", (event) => {
+        event.preventDefault();
+
+        const titleInput =
+            container.querySelector<HTMLInputElement>("#eval-title");
+        const weightInput =
+            container.querySelector<HTMLInputElement>("#eval-weight");
+        const scoreInput =
+            container.querySelector<HTMLInputElement>("#eval-score");
+        const dueInput = container.querySelector<HTMLInputElement>("#eval-due");
+
+        if (
+            !evalCourseInput ||
+            !titleInput ||
+            !weightInput ||
+            !scoreInput ||
+            !dueInput
+        ) {
+            return;
+        }
+
+        const courseId = evalCourseInput.value;
+        const title = titleInput.value.trim();
+        const weight = Number(weightInput.value);
+        const rawScore = scoreInput.value.trim();
+        const score = rawScore === "" ? undefined : Number(rawScore);
+        const dueDate = dueInput.value;
+
+        if (!courseId || !title || Number.isNaN(weight) || !dueDate) return;
+        if (score !== undefined && Number.isNaN(score)) return;
+
+        addEvaluation(courseId, title, weight, dueDate, score);
+        evalDialog?.close();
+    });
 }
