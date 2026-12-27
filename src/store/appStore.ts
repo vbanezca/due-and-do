@@ -202,3 +202,9 @@ export function recordFocusSession(
 
     notify();
 }
+
+// replace the whole state when importing a json backup
+export function replaceState(nextState: AppState): void {
+    state = nextState;
+    notify();
+}
