@@ -2,7 +2,7 @@
 
 a cozy, stained-glass academic planner and focus timer built with the goal of tying every study session to your actual grades/evaluations.
 
-**live demo:** upcoming!!
+**live demo: [https://due-and-do.vercel.app/](https://due-and-do.vercel.app/)**
 
 > **tip for trying it out:** click **Load Demo Semester** on the first screen so you don't have to add courses by hand. it drops in sample classes, exams, tasks and past focus sessions right away.
 
