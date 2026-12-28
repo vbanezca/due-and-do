@@ -10,6 +10,7 @@ import {
 import { rankTasksByROI } from "../engine/priorityEngine";
 import { resolveCourseColor } from "../constants/courseColors";
 import type { Task } from "../types/models";
+import { escapeHtml } from "./escapeHtml";
 
 type StatusFilter = "all" | "active" | "done";
 
@@ -21,6 +22,12 @@ let undoTimerId: number | null = null;
 
 export function renderTasks(container: HTMLElement): void {
     const state = getState();
+    if (
+        courseFilter !== "all" &&
+        !state.courses.some((c) => c.id === courseFilter)
+    ) {
+        courseFilter = "all";
+    }
     const rankedActive = rankTasksByROI(state.tasks, state.evaluations).map(
         (item) => item.task,
     );
@@ -55,7 +62,7 @@ export function renderTasks(container: HTMLElement): void {
                       );
                       const color = course
                           ? resolveCourseColor(course.color)
-                          : "blue";
+                          : "cerulean";
                       const remaining = Math.max(
                           0,
                           task.estimatedMinutes - task.actualMinutes,
@@ -74,12 +81,12 @@ export function renderTasks(container: HTMLElement): void {
                             <label class="task-item__check">
                                 <input
                                     type="checkbox"
-                                    class="task-checkbox"
+                                    class="task-checkbox bronze-checkbox"
                                     data-task-id="${task.id}"
                                     ${task.completed ? "checked" : ""}
                                 />
                                 <span class="task-item__text">
-                                    <span class="task-item__title">${task.title}</span>
+                                    <span class="task-item__title">${escapeHtml(task.title)}</span>
                                     <span class="task-item__meta meta-text lining-nums">
                                         ${metaParts.join(" &middot; ")}
                                     </span>
@@ -89,7 +96,7 @@ export function renderTasks(container: HTMLElement): void {
                             <div class="task-item__actions">
                                 ${
                                     course
-                                        ? `<span class="glass-pane glass-pill" data-course-color="${color}">${course.code}</span>`
+                                        ? `<span class="glass-pane glass-pill" data-course-color="${color}">${escapeHtml(course.code)}</span>`
                                         : ""
                                 }
 
@@ -135,7 +142,7 @@ export function renderTasks(container: HTMLElement): void {
                                     ${state.courses
                                         .map(
                                             (course) =>
-                                                `<option value="${course.id}">${course.code} - ${course.name}</option>`,
+                                                `<option value="${course.id}">${escapeHtml(course.code)} - ${escapeHtml(course.name)}</option>`,
                                         )
                                         .join("")}
                                 </select>
@@ -211,7 +218,7 @@ export function renderTasks(container: HTMLElement): void {
                                 .map(
                                     (c) => `
                                     <option value="${c.id}" ${courseFilter === c.id ? "selected" : ""}>
-                                        ${c.code} - ${c.name}
+                                        ${escapeHtml(c.code)} - ${escapeHtml(c.name)}
                                     </option>
                                 `,
                                 )
@@ -223,7 +230,7 @@ export function renderTasks(container: HTMLElement): void {
                             id="tasks-search-input"
                             class="input tasks-search"
                             placeholder="Search tasks..."
-                            value="${searchQuery}"
+                            value="${escapeHtml(searchQuery)}"
                         />
                     </div>
 
@@ -237,7 +244,7 @@ export function renderTasks(container: HTMLElement): void {
                     ? `
                     <div class="undo-toast bronze-frame" role="status">
                         <div class="parchment-panel undo-toast__body">
-                            <span>Deleted "${lastDeletedTask.title}"</span>
+                            <span>Deleted "${escapeHtml(lastDeletedTask.title)}"</span>
                             <button type="button" id="undo-delete-btn" class="bronze-btn bronze-btn--amber bronze-btn--compact">
                                 Undo
                             </button>
@@ -270,7 +277,7 @@ export function renderTasks(container: HTMLElement): void {
                                 ${state.courses
                                     .map(
                                         (c) =>
-                                            `<option value="${c.id}">${c.code} - ${c.name}</option>`,
+                                            `<option value="${c.id}">${escapeHtml(c.code)} - ${escapeHtml(c.name)}</option>`,
                                     )
                                     .join("")}
                             </select>
@@ -283,7 +290,7 @@ export function renderTasks(container: HTMLElement): void {
                                 ${state.evaluations
                                     .map(
                                         (ev) =>
-                                            `<option value="${ev.id}">${ev.title} (${ev.weight}%)</option>`,
+                                            `<option value="${ev.id}">${escapeHtml(ev.title)} (${ev.weight}%)</option>`,
                                     )
                                     .join("")}
                             </select>
@@ -417,7 +424,9 @@ export function renderTasks(container: HTMLElement): void {
                 undoTimerId = window.setTimeout(() => {
                     lastDeletedTask = null;
                     undoTimerId = null;
-                    renderTasks(container);
+                    if (container.querySelector(".tasks-view")) {
+                        renderTasks(container);
+                    }
                 }, 5000);
 
                 renderTasks(container);

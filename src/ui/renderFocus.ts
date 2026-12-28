@@ -1,6 +1,7 @@
 import { getState, loadDemoData, recordFocusSession } from "../store/appStore";
 import { FocusTimer, formatTime } from "../engine/focusTimer";
 import { playFocusChime } from "../engine/soundChime";
+import { escapeHtml } from "./escapeHtml";
 
 let timerInterval: number | null = null;
 let selectedMinutes = 25;
@@ -21,11 +22,18 @@ function clearTimerLoop(): void {
     }
 }
 
+export function selectFocusTask(taskId: string): void {
+    selectedTaskId = taskId;
+}
+
 export function renderFocus(container: HTMLElement): void {
     const state = getState();
     const activeTasks = state.tasks.filter((task) => !task.completed);
 
-    if (!selectedTaskId && activeTasks.length > 0) {
+    if (
+        activeTasks.length > 0 &&
+        !activeTasks.some((t) => t.id === selectedTaskId)
+    ) {
         selectedTaskId = activeTasks[0].id;
     }
 
@@ -47,7 +55,7 @@ export function renderFocus(container: HTMLElement): void {
                       const title = task ? task.title : "Study session";
                       return `
                         <li class="focus-log-item">
-                            <span><strong>${title}</strong>${s.goalNote ? ` - ${s.goalNote}` : ""}</span>
+                            <span><strong>${title}</strong>${s.goalNote ? ` - ${escapeHtml(s.goalNote)}` : ""}</span>
                             <span class="meta-text lining-nums">
                                 ${s.actualMinutes}m &middot; ${s.interruptions} int.
                             </span>
@@ -109,7 +117,7 @@ export function renderFocus(container: HTMLElement): void {
                                                         selectedTaskId
                                                             ? "selected"
                                                             : "";
-                                                    return `<option value="${task.id}" ${isSelected}>${code} — ${task.title}</option>`;
+                                                    return `<option value="${task.id}" ${isSelected}>${escapeHtml(code)} — ${escapeHtml(task.title)}</option>`;
                                                 })
                                                 .join("")}
                                         </select>
@@ -122,7 +130,7 @@ export function renderFocus(container: HTMLElement): void {
                                             id="focus-goal-input"
                                             class="input"
                                             placeholder="What will you finish in this block?"
-                                            value="${goalNote}"
+                                            value="${escapeHtml(goalNote)}"
                                             ${snap.running ? "disabled" : ""}
                                         />
                                     </label>
@@ -274,6 +282,7 @@ export function renderFocus(container: HTMLElement): void {
             if (current.finished) {
                 timer.reset(selectedMinutes);
                 sessionSaved = false;
+                interruptions = 0;
             }
             timer.start();
             startTick();

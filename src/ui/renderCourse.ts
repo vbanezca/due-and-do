@@ -9,6 +9,7 @@ import {
 } from "../store/appStore";
 import { calculateCourseStanding } from "../engine/gradeMath";
 import { COURSE_COLORS, resolveCourseColor } from "../constants/courseColors";
+import { escapeHtml } from "./escapeHtml";
 
 export function renderCourses(container: HTMLElement): void {
     const state = getState();
@@ -92,7 +93,7 @@ export function renderCourses(container: HTMLElement): void {
                                                     (ev) => `
                                             <li class="eval-row">
                                                 <div class="eval-row__info">
-                                                    <span class="eval-row__title">${ev.title}</span>
+                                                    <span class="eval-row__title">${escapeHtml(ev.title)}</span>
                                                     <span class="eval-row__meta meta-text lining-nums">
                                                         ${ev.weight}% &middot; Due ${ev.dueDate}
                                                     </span>
@@ -132,7 +133,7 @@ export function renderCourses(container: HTMLElement): void {
                                                             class="glass-pane glass-pill"
                                                             data-course-color="${color}"
                                                         >
-                                                            ${course.code}
+                                                            ${escapeHtml(course.code)}
                                                         </span>
                                                         <h3 class="course-card__name">${course.name}</h3>
                                                     </div>
@@ -298,6 +299,7 @@ export function renderCourses(container: HTMLElement): void {
             btn.addEventListener("click", () => {
                 const courseId = btn.dataset.openEvalModal;
                 if (!courseId || !evalDialog || !evalCourseInput) return;
+                evalForm?.reset();
                 evalCourseInput.value = courseId;
                 evalDialog.showModal();
             });

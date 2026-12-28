@@ -4,6 +4,8 @@ import { setView } from "./router";
 import { createStatBridgeSvg } from "./stainedGlassSvg";
 import { resolveCourseColor } from "../constants/courseColors";
 import { ICONS } from "./icons";
+import { selectFocusTask } from "./renderFocus";
+import { escapeHtml } from "./escapeHtml";
 
 function formatStatCount(count: number): string {
     return String(count).padStart(2, "0");
@@ -84,7 +86,7 @@ export function renderDashboard(container: HTMLElement): void {
 
         heroInnerHtml = `
             <div class="hero-content">
-                <h2 class="heading-hero">${task.title}</h2>
+                <h2 class="heading-hero">${escapeHtml(task.title)}</h2>
                 <p class="meta-text lining-nums">
                     ${weightPart}${remainingMinutes}m Left
                 </p>
@@ -157,7 +159,7 @@ export function renderDashboard(container: HTMLElement): void {
                     ${task.completed ? "checked" : ""}
                     />
                     <span class="task-title text-truncate ${task.completed ? "task-title--completed" : ""}">
-                    ${task.title}
+                    ${escapeHtml(task.title)}
                     </span>
                 </label>
 
@@ -165,9 +167,9 @@ export function renderDashboard(container: HTMLElement): void {
                     <span
                     class="glass-pane glass-pill checklist-course-pill"
                     data-course-color="${courseColor}"
-                    title="${courseLabel}"
+                    title="${escapeHtml(courseLabel)}"
                     >
-                    ${courseLabel}
+                    ${escapeHtml(courseLabel)}
                     </span>
                     ${actionBtnHtml}
                 </div>
@@ -228,12 +230,16 @@ export function renderDashboard(container: HTMLElement): void {
             </section>
         </div>
     `;
-    container
-        .querySelector('[data-action="start-focus"]')
-        ?.addEventListener("click", () => {
-            setView("focus");
-        });
-
+    const startFocusBtn = container.querySelector<HTMLButtonElement>(
+        '[data-action="start-focus"]',
+    );
+    startFocusBtn?.addEventListener("click", () => {
+        const taskId = startFocusBtn.dataset.taskId;
+        if (taskId) {
+            selectFocusTask(taskId);
+        }
+        setView("focus");
+    });
     container
         .querySelector('[data-action="view-details"]')
         ?.addEventListener("click", () => {
@@ -255,6 +261,10 @@ export function renderDashboard(container: HTMLElement): void {
         .querySelectorAll<HTMLButtonElement>('[data-action="focus-task"]')
         .forEach((btn) => {
             btn.addEventListener("click", () => {
+                const taskId = btn.dataset.taskId;
+                if (taskId) {
+                    selectFocusTask(taskId);
+                }
                 setView("focus");
             });
         });
