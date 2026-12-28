@@ -14,13 +14,13 @@ export interface Evaluation {
     weight: number; //percentage ex. 20 is 20%
     dueDate: string;
     score?: number;
-    status: 'upcoming' | 'in_progress' | "graded";
+    status: "upcoming" | "in_progress" | "graded";
 }
 
 export interface Task {
     id: string;
     courseId: string; //a task belongs to a course
-    evaluationId?: string //maybe associated to an evaluation but theres cases where it isnt associated
+    evaluationId?: string; //maybe associated to an evaluation but theres cases where it isnt associated
     title: string;
     dueDate: string;
     estimatedMinutes: number;
@@ -38,7 +38,7 @@ export interface FocusSession {
     actualMinutes: number;
     startedAt: number;
     endedAt: number;
-    interruptions:number;
+    interruptions: number;
 }
 
 export interface AppState {
@@ -46,4 +46,30 @@ export interface AppState {
     evaluations: Evaluation[];
     tasks: Task[];
     sessions: FocusSession[];
+}
+
+export type FeasibilityStatus =
+    | "guaranteed"
+    | "achievable"
+    | "stretch"
+    | "impossible";
+
+export interface GradeScenario {
+    id: string;
+    courseId: string;
+    name: string;
+    hypotheticalScores: Record<string, number>;
+    createdAt: number;
+}
+
+export interface SimulationResult {
+    projectedGrade: number | null;
+    currentGradedWeight: number;
+    simulatedWeight: number;
+    remainingWeight: number;
+    requiredRemainingScore: number | null;
+    minPossibleGrade: number;
+    maxPossibleGrade: number;
+    feasibility: FeasibilityStatus;
+    targetGrade: number;
 }
