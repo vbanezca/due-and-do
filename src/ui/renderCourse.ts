@@ -8,7 +8,7 @@ import {
     updateEvaluationScore,
 } from "../store/appStore";
 import { calculateCourseStanding } from "../engine/gradeMath";
-import { resolveCourseColor } from "../constants/courseColors";
+import { COURSE_COLORS, resolveCourseColor } from "../constants/courseColors";
 
 export function renderCourses(container: HTMLElement): void {
     const state = getState();
@@ -43,13 +43,12 @@ export function renderCourses(container: HTMLElement): void {
                             value="85"
                             required
                         />
-                        <input
-                            type="color"
-                            id="course-color"
-                            class="input"
-                            value="#3b82f6"
-                            title="Course Color"
-                        />
+                        <select id="course-color" class="input" aria-label="Course color">
+                            ${COURSE_COLORS.map(
+                                (c) =>
+                                    `<option value="${c.id}">${c.label}</option>`,
+                            ).join("")}
+                        </select>
                         <button type="submit" class="bronze-btn bronze-btn--amber">
                             + Add Course
                         </button>
@@ -229,7 +228,7 @@ export function renderCourses(container: HTMLElement): void {
         const targetInput =
             container.querySelector<HTMLInputElement>("#course-target");
         const colorInput =
-            container.querySelector<HTMLInputElement>("#course-color");
+            container.querySelector<HTMLSelectElement>("#course-color");
 
         if (!codeInput || !nameInput || !targetInput || !colorInput) {
             return;

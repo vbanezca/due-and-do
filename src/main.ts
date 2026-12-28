@@ -49,10 +49,8 @@ document.querySelectorAll<HTMLElement>("[data-view]").forEach((btn) => {
 });
 
 // backup export & import buttons
-const exportBtn =
-    document.querySelector<HTMLButtonElement>("#export-backup-btn");
-const importBtn =
-    document.querySelector<HTMLButtonElement>("#import-backup-btn");
+const exportBtn = document.querySelector<HTMLButtonElement>("#export-json-btn");
+const importBtn = document.querySelector<HTMLButtonElement>("#import-json-btn");
 const importInput = document.querySelector<HTMLInputElement>(
     "#import-backup-input",
 );
@@ -91,4 +89,4 @@ initShortcuts((view) => {
     setView(view);
 });
 subscribe(renderApp);
-renderApp();
+setView("dashboard");

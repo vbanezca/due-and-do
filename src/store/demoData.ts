@@ -1,35 +1,35 @@
 import type { AppState, Course, Evaluation, Task } from "../types/models";
 
-function offsetDate (daysFromToday: number): string {
+function offsetDate(daysFromToday: number): string {
     const date = new Date();
     date.setDate(date.getDate() + daysFromToday);
     return date.toISOString().split("T")[0];
 }
 
 export function createDemoState(): AppState {
-    const calc: Course ={
+    const calc: Course = {
         id: "course-calc",
         code: "MATH-001",
         name: "Calculus I",
-        color: "#10b3dc",
+        color: "cerulean",
         targetGrade: 85,
-        createdAt: Date.now()
+        createdAt: Date.now(),
     };
     const introProgramming: Course = {
         id: "course-intro",
         code: "INFO-001",
         name: "Introduction to Programming",
-        color: "#39d117",
+        color: "sage",
         targetGrade: 75,
-        createdAt: Date.now()
+        createdAt: Date.now(),
     };
     const dataStructures: Course = {
         id: "course-ds",
         code: "INFO-002",
         name: "Data Structures",
-        color: "#cf0dcc",
+        color: "amethyst",
         targetGrade: 80,
-        createdAt: Date.now()
+        createdAt: Date.now(),
     };
     const eval1: Evaluation = {
         id: "eval1",
@@ -38,8 +38,8 @@ export function createDemoState(): AppState {
         weight: 40,
         dueDate: offsetDate(-5),
         score: 98,
-        status: "graded"
-    }
+        status: "graded",
+    };
 
     const eval2: Evaluation = {
         id: "eval2",
@@ -47,7 +47,7 @@ export function createDemoState(): AppState {
         title: "Exam 2",
         weight: 40,
         dueDate: offsetDate(15),
-        status: "upcoming"
+        status: "upcoming",
     };
 
     const eval3: Evaluation = {
@@ -56,7 +56,7 @@ export function createDemoState(): AppState {
         title: "ProblemSet",
         weight: 30,
         dueDate: offsetDate(5),
-        status: "in_progress"
+        status: "in_progress",
     };
 
     const eval4: Evaluation = {
@@ -66,7 +66,7 @@ export function createDemoState(): AppState {
         weight: 10,
         dueDate: offsetDate(-5),
         score: 90,
-        status: "graded"
+        status: "graded",
     };
 
     const eval5: Evaluation = {
@@ -75,7 +75,7 @@ export function createDemoState(): AppState {
         title: "Project",
         weight: 40,
         dueDate: offsetDate(20),
-        status: "in_progress"
+        status: "in_progress",
     };
 
     const eval6: Evaluation = {
@@ -84,9 +84,9 @@ export function createDemoState(): AppState {
         title: "Exam",
         weight: 40,
         dueDate: offsetDate(5),
-        status: "upcoming"
+        status: "upcoming",
     };
-    
+
     const task1: Task = {
         id: "task1",
         courseId: calc.id,
@@ -95,8 +95,8 @@ export function createDemoState(): AppState {
         estimatedMinutes: 30,
         actualMinutes: 0,
         completed: false,
-        createdAt: new Date(offsetDate(-5)).getTime()
-    }
+        createdAt: new Date(offsetDate(-5)).getTime(),
+    };
 
     const task2: Task = {
         id: "task2",
@@ -107,8 +107,8 @@ export function createDemoState(): AppState {
         estimatedMinutes: 60,
         actualMinutes: 0,
         completed: false,
-        createdAt: new Date(offsetDate(-2)).getTime()
-    }
+        createdAt: new Date(offsetDate(-2)).getTime(),
+    };
 
     const task3: Task = {
         id: "task3",
@@ -118,8 +118,8 @@ export function createDemoState(): AppState {
         estimatedMinutes: 30,
         actualMinutes: 0,
         completed: false,
-        createdAt: Date.now()
-    }
+        createdAt: Date.now(),
+    };
 
     const task4: Task = {
         id: "task4",
@@ -130,8 +130,8 @@ export function createDemoState(): AppState {
         estimatedMinutes: 30,
         actualMinutes: 30,
         completed: true,
-        createdAt: new Date(offsetDate(-5)).getTime()
-    }
+        createdAt: new Date(offsetDate(-5)).getTime(),
+    };
 
     const task5: Task = {
         id: "task5",
@@ -142,13 +142,36 @@ export function createDemoState(): AppState {
         estimatedMinutes: 120,
         actualMinutes: 30,
         completed: false,
-        createdAt: Date.now()
-    }
+        createdAt: Date.now(),
+    };
 
     return {
         courses: [calc, introProgramming, dataStructures],
         evaluations: [eval1, eval2, eval3, eval4, eval5, eval6],
         tasks: [task1, task2, task3, task4, task5],
-        sessions: []
-    }
+        sessions: [
+            {
+                id: "demo-session-1",
+                courseId: courses[0].id,
+                taskId: tasks[0].id,
+                goalNote: "Review chapter notes and practice problems",
+                plannedMinutes: 25,
+                actualMinutes: 25,
+                startedAt: Date.now() - 1000 * 60 * 90,
+                endedAt: Date.now() - 1000 * 60 * 65,
+                interruptions: 1,
+            },
+            {
+                id: "demo-session-2",
+                courseId: courses[1].id,
+                taskId: tasks[1].id,
+                goalNote: "Finish lab setup and test cases",
+                plannedMinutes: 25,
+                actualMinutes: 25,
+                startedAt: Date.now() - 1000 * 60 * 45,
+                endedAt: Date.now() - 1000 * 60 * 20,
+                interruptions: 0,
+            },
+        ],
+    };
 }

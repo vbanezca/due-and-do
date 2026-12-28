@@ -186,4 +186,6 @@
     flex-wrap: wrap;
     margin-top: auto;
     padding-top: 12px;
+    position: relative;
+    z-index: 2;
 }
