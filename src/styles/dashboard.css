@@ -72,7 +72,6 @@
     filter: drop-shadow(0 1px 2px rgba(54, 36, 29, 0.25));
 }
 
-/* Principal face */
 .hero-body {
     position: relative;
     z-index: 1;
@@ -98,7 +97,7 @@
 }
 
 /* --------------------------------------------------------------------------
-    2. Connected Stained-Glass Stat Plaques (Courses / Active / Done)
+    2. connected Stained-Glass Stat Plaques (Courses / Active / Done)
    -------------------------------------------------------------------------- */
 
 .stats-bridge-row {

@@ -135,7 +135,7 @@ export function renderCourses(container: HTMLElement): void {
                                                         >
                                                             ${escapeHtml(course.code)}
                                                         </span>
-                                                        <h3 class="course-card__name">${course.name}</h3>
+                                                        <h3 class="course-card__name">${escapeHtml(course.name)}</h3>
                                                     </div>
                                                     <button
                                                         type="button"

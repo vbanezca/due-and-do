@@ -14,27 +14,53 @@ body {
 
 /* tablet & small laptops (stack sidebar on top) */
 @media (max-width: 900px) {
-    .cathedral-shell,
-    .app-shell {
+    .cathedral-shell {
         grid-template-columns: 1fr;
     }
 
-    .sidebar,
-    aside {
+    .cathedral-sidebar {
         width: 100%;
         min-height: auto;
+        padding: var(--space-4);
+        border-right: none;
+        border-bottom: 3px solid var(--metal-bronze);
+        box-shadow:
+            inset 0 -1px 0 var(--metal-lead),
+            0 1px 0 var(--metal-highlight);
     }
 
-    .sidebar-nav,
-    nav {
-        display: flex;
+    .brand-crest-btn {
+        height: auto;
+        padding: var(--space-2) var(--space-2) 0;
+    }
+
+    .cathedral-nav {
+        flex-direction: row;
         flex-wrap: wrap;
         justify-content: center;
-        gap: 10px;
+        gap: 12px;
+        padding: var(--space-2) 0;
+    }
+
+    .cathedral-nav .nav-plaque {
+        width: auto;
+        max-width: none;
+        min-height: 44px;
+        padding: 8px 20px;
+    }
+
+    .main-vault-bg {
+        left: 0;
+    }
+
+    .cathedral-main {
+        padding: var(--space-4);
     }
 
     .sidebar-backup {
         justify-content: center;
+        margin-top: 0;
+        padding-top: var(--space-2);
     }
 
     .courses-grid {
@@ -44,7 +70,25 @@ body {
 
 /* mobile phones */
 @media (max-width: 600px) {
-    .courses-topbar,
+    .stats-bridge-row {
+        grid-template-columns: 1fr;
+        gap: var(--space-2);
+    }
+
+    .stat-bridge {
+        display: none;
+    }
+
+    .checklist-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .checklist-row__right {
+        width: 100%;
+        justify-content: flex-end;
+    }
+
     .tasks-header,
     .focus-header {
         flex-direction: column;

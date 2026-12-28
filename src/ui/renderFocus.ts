@@ -55,7 +55,7 @@ export function renderFocus(container: HTMLElement): void {
                       const title = task ? task.title : "Study session";
                       return `
                         <li class="focus-log-item">
-                            <span><strong>${title}</strong>${s.goalNote ? ` - ${escapeHtml(s.goalNote)}` : ""}</span>
+                            <span><strong>${escapeHtml(title)}</strong>${s.goalNote ? ` - ${escapeHtml(s.goalNote)}` : ""}</span>
                             <span class="meta-text lining-nums">
                                 ${s.actualMinutes}m &middot; ${s.interruptions} int.
                             </span>

@@ -101,8 +101,6 @@
 }
 
 .task-checkbox {
-    width: 18px;
-    height: 18px;
     accent-color: #91684b;
     flex-shrink: 0;
     cursor: pointer;
