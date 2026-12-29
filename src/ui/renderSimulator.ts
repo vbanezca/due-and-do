@@ -3,8 +3,13 @@ import type { SimulationResult } from "../types/models";
 import {
     rankEvaluationSensitivity,
     simulateCourseGrade,
+    setHypotheticalScore,
+    clampScore,
 } from "../engine/simulator";
-import { renderGradeGaugeSvg } from "./charts/gradeGaugeSvg";
+import {
+    renderGradeGaugeSvg,
+    updateGradeGaugeSvg,
+} from "./charts/gradeGaugeSvg";
 import { escapeHtml } from "./escapeHtml";
 
 let selectedCourseId = "";
@@ -33,6 +38,15 @@ function getSolverSummary(result: SimulationResult): string {
     }
 
     return `Need an average of ${formatPct(result.requiredRemainingScore)} across the remaining ${result.remainingWeight}% to hit ${formatPct(result.targetGrade)}.`;
+}
+
+function renderStatsHtml(result: SimulationResult): string {
+    return `
+        <span>Graded: ${result.currentGradedWeight}%</span>
+        <span>Simulated: ${result.simulatedWeight}%</span>
+        <span>Remaining: ${result.remainingWeight}%</span>
+        <span>Range: ${formatPct(result.minPossibleGrade)} to ${formatPct(result.maxPossibleGrade)}</span>
+    `;
 }
 
 export function renderSimulator(container: HTMLElement): void {
@@ -166,11 +180,8 @@ export function renderSimulator(container: HTMLElement): void {
                         <p class="sim-solver-text" id="sim-solver-text">
                             ${getSolverSummary(result)}
                         </p>
-                        <div class="sim-stats lining-nums">
-                            <span>Graded: ${result.currentGradedWeight}%</span>
-                            <span>Simulated: ${result.simulatedWeight}%</span>
-                            <span>Remaining: ${result.remainingWeight}%</span>
-                            <span>Range: ${formatPct(result.minPossibleGrade)} to ${formatPct(result.maxPossibleGrade)}</span>
+                        <div class="sim-stats lining-nums" id="sim-stats">
+                            ${renderStatsHtml(result)}
                         </div>
                     </div>
                 </div>
@@ -192,10 +203,69 @@ export function renderSimulator(container: HTMLElement): void {
         </div>
     `;
 
+    const gaugeEl =
+        container.querySelector<SVGSVGElement>("[data-grade-gauge]");
+    const solverTextEl =
+        container.querySelector<HTMLElement>("#sim-solver-text");
+    const statsEl = container.querySelector<HTMLElement>("#sim-stats");
+
+    const updateLiveSimulation = (): void => {
+        const currentScores = scoresByCourse[course.id] ?? {};
+        const currentTarget = targetByCourse[course.id] ?? course.targetGrade;
+        const nextResult = simulateCourseGrade(
+            courseEvals,
+            currentTarget,
+            currentScores,
+        );
+
+        if (gaugeEl) updateGradeGaugeSvg(gaugeEl, nextResult);
+        if (solverTextEl) {
+            solverTextEl.textContent = getSolverSummary(nextResult);
+        }
+        if (statsEl) {
+            statsEl.innerHTML = renderStatsHtml(nextResult);
+        }
+    };
+
     const courseSelect =
         container.querySelector<HTMLSelectElement>("#sim-course-select");
     courseSelect?.addEventListener("change", () => {
         selectedCourseId = courseSelect.value;
         renderSimulator(container);
     });
+
+    const targetInput =
+        container.querySelector<HTMLInputElement>("#sim-target-input");
+    targetInput?.addEventListener("input", () => {
+        if (targetInput.value.trim() === "") return;
+        const parsed = Number(targetInput.value);
+        if (Number.isNaN(parsed)) return;
+
+        targetByCourse[course.id] = clampScore(parsed);
+        updateLiveSimulation();
+    });
+
+    container
+        .querySelectorAll<HTMLInputElement>("[data-sim-slider]")
+        .forEach((slider) => {
+            slider.addEventListener("input", () => {
+                const evalId = slider.dataset.simSlider;
+                if (!evalId) return;
+
+                const value = clampScore(Number(slider.value));
+                const currentScores = scoresByCourse[course.id] ?? {};
+                scoresByCourse[course.id] = setHypotheticalScore(
+                    currentScores,
+                    evalId,
+                    value,
+                );
+
+                const valueEl = container.querySelector<HTMLElement>(
+                    `[data-sim-value="${evalId}"]`,
+                );
+                if (valueEl) valueEl.textContent = `${value}%`;
+
+                updateLiveSimulation();
+            });
+        });
 }
