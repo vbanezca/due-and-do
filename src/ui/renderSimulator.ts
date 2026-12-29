@@ -7,6 +7,7 @@ import {
 } from "../store/appStore";
 import type {
     Evaluation,
+    Course,
     FeasibilityStatus,
     SimulationResult,
 } from "../types/models";
@@ -22,18 +23,23 @@ import {
     sanitizeHypotheticalScores,
     clampScore,
 } from "../engine/simulator";
+import { resolveCourseColor } from "../constants/courseColors";
 import {
     renderGradeGaugeSvg,
     updateGradeGaugeSvg,
 } from "./charts/gradeGaugeSvg";
 import { escapeHtml } from "./escapeHtml";
+type SimulatorMode = "course" | "semester";
 
+let activeMode: SimulatorMode = "course";
 let selectedCourseId = "";
 const scoresByCourse: Record<string, Record<string, number>> = {};
 const targetByCourse: Record<string, number> = {};
+let semesterOverrides: Record<string, number> = {};
 
 export function selectSimulatorCourse(courseId: string): void {
     selectedCourseId = courseId;
+    activeMode = "course";
 }
 
 function formatPct(value: number | null): string {
@@ -156,6 +162,236 @@ function renderComparisonRowsHtml(
         .join("");
 }
 
+function renderModeTabsHtml(): string {
+    return `
+        <div class="sim-mode-tabs" role="tablist" aria-label="Simulator mode">
+            <button
+                type="button"
+                role="tab"
+                aria-selected="${activeMode === "course"}"
+                class="tasks-tab ${activeMode === "course" ? "is-active" : ""}"
+                data-sim-mode="course"
+            >
+                Single Course
+            </button>
+            <button
+                type="button"
+                role="tab"
+                aria-selected="${activeMode === "semester"}"
+                class="tasks-tab ${activeMode === "semester" ? "is-active" : ""}"
+                data-sim-mode="semester"
+            >
+                Semester Projection
+            </button>
+        </div>
+    `;
+}
+
+function wireModeTabs(container: HTMLElement): void {
+    container
+        .querySelectorAll<HTMLButtonElement>("[data-sim-mode]")
+        .forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const mode = btn.dataset.simMode as SimulatorMode | undefined;
+                if (!mode || mode === activeMode) return;
+                activeMode = mode;
+                renderSimulator(container);
+            });
+        });
+}
+
+function getCourseBaselineGrade(
+    course: Course,
+    allEvals: Evaluation[],
+): number {
+    const courseEvals = allEvals.filter((ev) => ev.courseId === course.id);
+    const sim = simulateCourseGrade(
+        courseEvals,
+        course.targetGrade,
+        scoresByCourse[course.id] ?? {},
+    );
+    return sim.projectedGrade ?? course.targetGrade;
+}
+
+function renderSemesterMode(
+    container: HTMLElement,
+    courses: Course[],
+    allEvals: Evaluation[],
+): void {
+    const baselines: Record<string, number> = {};
+    for (const c of courses) {
+        baselines[c.id] = getCourseBaselineGrade(c, allEvals);
+    }
+
+    const getGrade = (courseId: string): number =>
+        semesterOverrides[courseId] ?? baselines[courseId];
+
+    const getSummary = () => {
+        let sum = 0;
+        let onTarget = 0;
+        for (const c of courses) {
+            const grade = getGrade(c.id);
+            sum += grade;
+            if (grade >= c.targetGrade) onTarget += 1;
+        }
+        return {
+            average: sum / courses.length,
+            onTarget,
+        };
+    };
+
+    const summary = getSummary();
+    const hasOverrides = Object.keys(semesterOverrides).length > 0;
+
+    const courseRowsHtml = courses
+        .map((c) => {
+            const grade = getGrade(c.id);
+            const isOnTarget = grade >= c.targetGrade;
+            const color = resolveCourseColor(c.color);
+
+            return `
+                <div class="sim-slider-row sim-semester-row">
+                    <div class="sim-slider-row__head">
+                        <div class="sim-semester-row__title">
+                            <span
+                                class="glass-pane glass-pill"
+                                data-course-color="${color}"
+                            >
+                                ${escapeHtml(c.code)}
+                            </span>
+                            <strong>${escapeHtml(c.name)}</strong>
+                        </div>
+                        <div class="sim-semester-row__meta">
+                            <span class="meta-text lining-nums">
+                                Target: ${c.targetGrade}%
+                            </span>
+                            <span
+                                class="glass-pane glass-pill ${isOnTarget ? "glass-sage" : "glass-pink"}"
+                                data-sem-status="${c.id}"
+                            >
+                                ${isOnTarget ? "On Target" : "Below Target"}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="sim-slider-row__controls">
+                        <input
+                            type="range"
+                            min="0"
+                            max="100"
+                            step="0.5"
+                            value="${grade}"
+                            data-sem-slider="${c.id}"
+                            aria-label="${escapeHtml(c.code)} projected final grade"
+                        />
+                        <span
+                            class="sim-slider-row__value lining-nums"
+                            data-sem-value="${c.id}"
+                        >
+                            ${formatPct(grade)}
+                        </span>
+                    </div>
+                </div>
+            `;
+        })
+        .join("");
+
+    container.innerHTML = `
+        <div class="sim-view">
+            ${renderModeTabsHtml()}
+
+            <section class="bronze-frame">
+                <div class="parchment-panel sim-panel">
+                    <div class="sim-section-head">
+                        <h2 class="heading-panel">Semester Projection</h2>
+                        <button
+                            type="button"
+                            id="sim-semester-reset"
+                            class="bronze-btn bronze-btn--ivory bronze-btn--compact"
+                            ${hasOverrides ? "" : "disabled"}
+                        >
+                            Reset Semester Sliders
+                        </button>
+                    </div>
+
+                    <div class="sim-semester-summary lining-nums">
+                        <div class="sim-semester-stat">
+                            <span class="meta-text">Projected Semester Average</span>
+                            <strong class="sim-semester-stat__value" id="sim-semester-avg">
+                                ${formatPct(summary.average)}
+                            </strong>
+                        </div>
+                        <div class="sim-semester-stat">
+                            <span class="meta-text">Courses Meeting Target</span>
+                            <strong class="sim-semester-stat__value" id="sim-semester-on-target">
+                                ${summary.onTarget} / ${courses.length} on target
+                            </strong>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="bronze-frame">
+                <div class="parchment-panel sim-panel">
+                    <h3 class="heading-panel">Course Projections</h3>
+                    <div class="sim-sliders-list">
+                        ${courseRowsHtml}
+                    </div>
+                </div>
+            </section>
+        </div>
+    `;
+
+    wireModeTabs(container);
+
+    const avgEl = container.querySelector<HTMLElement>("#sim-semester-avg");
+    const onTargetEl = container.querySelector<HTMLElement>(
+        "#sim-semester-on-target",
+    );
+    const resetBtn = container.querySelector<HTMLButtonElement>(
+        "#sim-semester-reset",
+    );
+
+    container
+        .querySelectorAll<HTMLInputElement>("[data-sem-slider]")
+        .forEach((slider) => {
+            slider.addEventListener("input", () => {
+                const courseId = slider.dataset.semSlider;
+                if (!courseId) return;
+
+                const value = clampScore(Number(slider.value));
+                semesterOverrides[courseId] = value;
+
+                const valueEl = container.querySelector<HTMLElement>(
+                    `[data-sem-value="${courseId}"]`,
+                );
+                if (valueEl) valueEl.textContent = formatPct(value);
+
+                const course = courses.find((c) => c.id === courseId);
+                const statusEl = container.querySelector<HTMLElement>(
+                    `[data-sem-status="${courseId}"]`,
+                );
+                if (course && statusEl) {
+                    const ok = value >= course.targetGrade;
+                    statusEl.textContent = ok ? "On Target" : "Below Target";
+                    statusEl.classList.toggle("glass-sage", ok);
+                    statusEl.classList.toggle("glass-pink", !ok);
+                }
+
+                const next = getSummary();
+                if (avgEl) avgEl.textContent = formatPct(next.average);
+                if (onTargetEl) {
+                    onTargetEl.textContent = `${next.onTarget} / ${courses.length} on target`;
+                }
+                if (resetBtn) resetBtn.disabled = false;
+            });
+        });
+
+    resetBtn?.addEventListener("click", () => {
+        semesterOverrides = {};
+        renderSimulator(container);
+    });
+}
+
 export function renderSimulator(container: HTMLElement): void {
     const state = getState();
 
@@ -174,6 +410,11 @@ export function renderSimulator(container: HTMLElement): void {
         container
             .querySelector("#sim-load-demo")
             ?.addEventListener("click", () => loadDemoData());
+        return;
+    }
+
+    if (activeMode === "semester") {
+        renderSemesterMode(container, state.courses, state.evaluations);
         return;
     }
 
@@ -317,6 +558,7 @@ export function renderSimulator(container: HTMLElement): void {
 
     container.innerHTML = `
         <div class="sim-view">
+            ${renderModeTabsHtml()}
             <section class="bronze-frame">
                 <div class="parchment-panel sim-panel">
                     <header class="sim-header">
@@ -431,7 +673,7 @@ export function renderSimulator(container: HTMLElement): void {
             </section>
         </div>
     `;
-
+    wireModeTabs(container);
     const gaugeEl =
         container.querySelector<SVGSVGElement>("[data-grade-gauge]");
     const solverTextEl =
