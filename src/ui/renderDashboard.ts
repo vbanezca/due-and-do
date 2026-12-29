@@ -1,16 +1,22 @@
 import { getState, loadDemoData, toggleTaskComplete } from "../store/appStore";
 import { rankTasksByROI } from "../engine/priorityEngine";
+import { simulateCourseGrade } from "../engine/simulator";
 import { setView } from "./router";
 import { createStatBridgeSvg } from "./stainedGlassSvg";
 import { resolveCourseColor } from "../constants/courseColors";
 import { ICONS } from "./icons";
 import { selectFocusTask } from "./renderFocus";
+import { selectSimulatorCourse } from "./renderSimulator";
 import { escapeHtml } from "./escapeHtml";
 
 function formatStatCount(count: number): string {
     return String(count).padStart(2, "0");
 }
 
+function formatShortPct(value: number): string {
+    const rounded = Math.round(value * 10) / 10;
+    return Number.isInteger(rounded) ? `${rounded}%` : `${rounded.toFixed(1)}%`;
+}
 const HERO_LEAF_SVG = `
     <svg class="hero-leaf" viewBox="0 0 36 22" aria-hidden="true">
     <path
@@ -178,6 +184,82 @@ export function renderDashboard(container: HTMLElement): void {
                   })
                   .join("");
 
+    const atRiskCourses = state.courses
+        .map((course) => {
+            const courseEvals = state.evaluations.filter(
+                (ev) => ev.courseId === course.id,
+            );
+            if (courseEvals.length === 0) return null;
+
+            const sim = simulateCourseGrade(courseEvals, course.targetGrade);
+            if (
+                sim.feasibility !== "stretch" &&
+                sim.feasibility !== "impossible"
+            ) {
+                return null;
+            }
+            return { course, sim };
+        })
+        .filter((item) => item !== null);
+
+    const riskCalloutHtml =
+        atRiskCourses.length === 0
+            ? ""
+            : `
+            <section class="bronze-frame risk-frame" aria-label="Grade target alerts">
+                <div class="parchment-panel risk-panel">
+                    <header class="risk-header">
+                        <h3 class="heading-panel">Grade Target Watch</h3>
+                    </header>
+                    <ul class="risk-list">
+                        ${atRiskCourses
+                            .map(({ course, sim }) => {
+                                const color = resolveCourseColor(course.color);
+                                const isImpossible =
+                                    sim.feasibility === "impossible";
+                                const statusLabel = isImpossible
+                                    ? "Impossible"
+                                    : "Stretch";
+
+                                const note = isImpossible
+                                    ? sim.remainingWeight === 0
+                                        ? `Final ${formatShortPct(sim.projectedGrade ?? 0)} vs ${course.targetGrade}% target`
+                                        : `Max possible: ${formatShortPct(sim.maxPossibleGrade)} vs ${course.targetGrade}% target`
+                                    : `Needs ${formatShortPct(sim.requiredRemainingScore ?? 0)} avg on remaining ${sim.remainingWeight}%`;
+
+                                return `
+                                    <li class="risk-row">
+                                        <div class="risk-row__info">
+                                            <span
+                                                class="glass-pane glass-pill"
+                                                data-course-color="${color}"
+                                            >
+                                                ${escapeHtml(course.code)}
+                                            </span>
+                                            <span class="risk-status risk-status--${sim.feasibility}">
+                                                ${statusLabel}
+                                            </span>
+                                            <span class="meta-text lining-nums">
+                                                ${note}
+                                            </span>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            class="bronze-btn bronze-btn--ivory bronze-btn--compact"
+                                            data-action="simulate-course"
+                                            data-course-id="${course.id}"
+                                        >
+                                            Simulate
+                                        </button>
+                                    </li>
+                                `;
+                            })
+                            .join("")}
+                    </ul>
+                </div>
+            </section>
+        `;
+
     container.innerHTML = `
         <div class="dashboard-stack">
             <section class="bronze-frame hero-frame" aria-label="Up next task">
@@ -216,6 +298,8 @@ export function renderDashboard(container: HTMLElement): void {
                     <span class="stat-label">Done</span>
                 </button>
             </section>
+
+            ${riskCalloutHtml}
 
             <section class="bronze-frame checklist-frame" aria-label="Tasks checklist">
                 <div class="parchment-panel checklist-panel">
@@ -287,6 +371,16 @@ export function renderDashboard(container: HTMLElement): void {
                 if (taskId) {
                     toggleTaskComplete(taskId);
                 }
+            });
+        });
+    container
+        .querySelectorAll<HTMLButtonElement>('[data-action="simulate-course"]')
+        .forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const courseId = btn.dataset.courseId;
+                if (!courseId) return;
+                selectSimulatorCourse(courseId);
+                setView("simulator");
             });
         });
 }
