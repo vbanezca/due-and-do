@@ -4,6 +4,9 @@ import {
     rankEvaluationSensitivity,
     simulateCourseGrade,
     setHypotheticalScore,
+    clearHypotheticalScore,
+    resetHypotheticalScores,
+    sanitizeHypotheticalScores,
     clampScore,
 } from "../engine/simulator";
 import {
@@ -15,6 +18,10 @@ import { escapeHtml } from "./escapeHtml";
 let selectedCourseId = "";
 const scoresByCourse: Record<string, Record<string, number>> = {};
 const targetByCourse: Record<string, number> = {};
+
+export function selectSimulatorCourse(courseId: string): void {
+    selectedCourseId = courseId;
+}
 
 function formatPct(value: number | null): string {
     if (value === null) return "--";
@@ -58,9 +65,15 @@ export function renderSimulator(container: HTMLElement): void {
                 <div class="parchment-panel sim-panel">
                     <h2 class="heading-panel">Grade Simulator</h2>
                     <p class="meta-text">Add a course first to run what-if grade simulations.</p>
+                    <button type="button" id="sim-load-demo" class="bronze-btn bronze-btn--amber">
+                        Load Demo Semester
+                    </button>
                 </div>
             </section>
         `;
+        container
+            .querySelector("#sim-load-demo")
+            ?.addEventListener("click", () => loadDemoData());
         return;
     }
 
@@ -68,13 +81,22 @@ export function renderSimulator(container: HTMLElement): void {
         selectedCourseId = state.courses[0].id;
     }
 
-    const course = state.courses.find((c) => c.id === selectedCourseId)!;
+    const course =
+        state.courses.find((c) => c.id === selectedCourseId) ??
+        state.courses[0];
     const courseEvals = state.evaluations.filter(
         (ev) => ev.courseId === course.id,
     );
-    const scores = scoresByCourse[course.id] ?? {};
-    const targetGrade = targetByCourse[course.id] ?? course.targetGrade;
 
+    // drop scores for evaluations that were deleted or graded since last visit
+    const scores = sanitizeHypotheticalScores(
+        courseEvals,
+        scoresByCourse[course.id] ?? {},
+    );
+    scoresByCourse[course.id] = scores;
+
+    const hasSimulatedScores = Object.keys(scores).length > 0;
+    const targetGrade = targetByCourse[course.id] ?? course.targetGrade;
     const result = simulateCourseGrade(courseEvals, targetGrade, scores);
     const rankedUngraded = rankEvaluationSensitivity(
         courseEvals,
@@ -117,6 +139,14 @@ export function renderSimulator(container: HTMLElement): void {
                                     <span class="sim-slider-row__value lining-nums" data-sim-value="${item.evaluationId}">
                                         ${labelText}
                                     </span>
+                                    <button
+                                        type="button"
+                                        class="bronze-btn bronze-btn--ivory bronze-btn--compact"
+                                        data-sim-clear="${item.evaluationId}"
+                                        ${hasScore ? "" : "disabled"}
+                                    >
+                                        Clear
+                                    </button>
                                 </div>
                             </div>
                         `;
@@ -189,7 +219,17 @@ export function renderSimulator(container: HTMLElement): void {
 
             <section class="bronze-frame">
                 <div class="parchment-panel sim-panel">
-                    <h3 class="heading-panel">What-If Evaluations</h3>
+                    <div class="sim-section-head">
+                        <h3 class="heading-panel">What-If Evaluations</h3>
+                        <button
+                            type="button"
+                            id="sim-reset-btn"
+                            class="bronze-btn bronze-btn--ivory bronze-btn--compact"
+                            ${hasSimulatedScores ? "" : "disabled"}
+                        >
+                            Reset Sliders
+                        </button>
+                    </div>
                     <div class="sim-sliders-list">
                         ${ungradedHtml}
                     </div>
@@ -245,6 +285,9 @@ export function renderSimulator(container: HTMLElement): void {
         updateLiveSimulation();
     });
 
+    const resetBtn =
+        container.querySelector<HTMLButtonElement>("#sim-reset-btn");
+
     container
         .querySelectorAll<HTMLInputElement>("[data-sim-slider]")
         .forEach((slider) => {
@@ -265,7 +308,33 @@ export function renderSimulator(container: HTMLElement): void {
                 );
                 if (valueEl) valueEl.textContent = `${value}%`;
 
+                const clearBtn = container.querySelector<HTMLButtonElement>(
+                    `[data-sim-clear="${evalId}"]`,
+                );
+                if (clearBtn) clearBtn.disabled = false;
+                if (resetBtn) resetBtn.disabled = false;
+
                 updateLiveSimulation();
+            });
+        });
+    resetBtn?.addEventListener("click", () => {
+        scoresByCourse[course.id] = resetHypotheticalScores();
+        renderSimulator(container);
+    });
+
+    container
+        .querySelectorAll<HTMLButtonElement>("[data-sim-clear]")
+        .forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const evalId = btn.dataset.simClear;
+                if (!evalId) return;
+
+                const currentScores = scoresByCourse[course.id] ?? {};
+                scoresByCourse[course.id] = clearHypotheticalScore(
+                    currentScores,
+                    evalId,
+                );
+                renderSimulator(container);
             });
         });
 }
