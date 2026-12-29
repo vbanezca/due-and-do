@@ -7,9 +7,42 @@ import {
     loadDemoData,
     updateEvaluationScore,
 } from "../store/appStore";
+import type { SimulationResult } from "../types/models";
 import { calculateCourseStanding } from "../engine/gradeMath";
+import { simulateCourseGrade } from "../engine/simulator";
 import { COURSE_COLORS, resolveCourseColor } from "../constants/courseColors";
 import { escapeHtml } from "./escapeHtml";
+import { selectSimulatorCourse } from "./renderSimulator";
+import { setView } from "./router";
+
+function formatShortPct(value: number): string {
+    const rounded = Math.round(value * 10) / 10;
+    return Number.isInteger(rounded) ? `${rounded}%` : `${rounded.toFixed(1)}%`;
+}
+
+function renderRiskBadgeHtml(evalCount: number, sim: SimulationResult): string {
+    if (evalCount === 0) return "";
+
+    let text = "";
+    if (sim.remainingWeight === 0) {
+        text =
+            sim.feasibility === "guaranteed"
+                ? "All graded - Target met"
+                : "All graded - Below target";
+    } else if (sim.feasibility === "guaranteed") {
+        text = "Target Guaranteed";
+    } else if (sim.feasibility === "impossible") {
+        text = `Target Impossible (max ${formatShortPct(sim.maxPossibleGrade)})`;
+    } else if (sim.requiredRemainingScore !== null) {
+        text = `Need ${formatShortPct(sim.requiredRemainingScore)} avg on remaining ${sim.remainingWeight}%`;
+    }
+
+    return `
+        <div class="course-risk-badge course-risk-badge--${sim.feasibility} lining-nums">
+            ${text}
+        </div>
+    `;
+}
 
 export function renderCourses(container: HTMLElement): void {
     const state = getState();
@@ -84,6 +117,10 @@ export function renderCourses(container: HTMLElement): void {
                                   const color = resolveCourseColor(
                                       course.color,
                                   );
+                                  const sim = simulateCourseGrade(
+                                      courseEvals,
+                                      course.targetGrade,
+                                  );
 
                                   const evalRowsHtml =
                                       courseEvals.length === 0
@@ -151,12 +188,17 @@ export function renderCourses(container: HTMLElement): void {
                                                     <span><strong>Target:</strong> ${course.targetGrade}%</span>
                                                     <span><strong>Left:</strong> ${standing.remainingWeight}%</span>
                                                 </div>
-
+                                                ${renderRiskBadgeHtml(courseEvals.length, sim)}
                                                 <ul class="eval-list">
                                                     ${evalRowsHtml}
                                                 </ul>
 
                                                 <footer class="course-card__footer">
+                                                    <button
+                                                        type="button" class="bronze-btn bronze-btn--ivory bronze-btn--compact"
+                                                        data-simulate-course="${course.id}">
+                                                        Simulate
+                                                    </button>
                                                     <button
                                                         type="button" class="bronze-btn bronze-btn--amber bronze-btn--compact"
                                                         data-open-eval-modal="${course.id}">
@@ -263,6 +305,16 @@ export function renderCourses(container: HTMLElement): void {
         .querySelector("#courses-load-demo")
         ?.addEventListener("click", () => loadDemoData());
 
+    container
+        .querySelectorAll<HTMLButtonElement>("[data-simulate-course]")
+        .forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const courseId = btn.dataset.simulateCourse;
+                if (!courseId) return;
+                selectSimulatorCourse(courseId);
+                setView("simulator");
+            });
+        });
     // delete evaluation
     container
         .querySelectorAll<HTMLButtonElement>("[data-delete-eval]")
