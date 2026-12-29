@@ -34,6 +34,7 @@ export function parseImportedState(rawText: string): AppState | null {
             evaluations: data.evaluations,
             tasks: data.tasks,
             sessions: data.sessions,
+            scenarios: Array.isArray(data.scenarios) ? data.scenarios : [],
         };
     } catch {
         return null;

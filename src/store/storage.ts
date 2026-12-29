@@ -8,6 +8,7 @@ export function createEmptyState(): AppState {
         evaluations: [],
         tasks: [],
         sessions: [],
+        scenarios: [],
     };
 }
 
@@ -26,7 +27,16 @@ export function loadState(): AppState {
                 Array.isArray(parsed.tasks) &&
                 Array.isArray(parsed.sessions)
             ) {
-                return parsed as AppState;
+                //default missing scenarios so older v1 saves still load cleanly
+                return {
+                    courses: parsed.courses,
+                    evaluations: parsed.evaluations,
+                    tasks: parsed.tasks,
+                    sessions: parsed.sessions,
+                    scenarios: Array.isArray(parsed.scenarios)
+                        ? parsed.scenarios
+                        : [],
+                };
             }
             return createEmptyState();
         } catch (error) {

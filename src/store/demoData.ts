@@ -173,5 +173,6 @@ export function createDemoState(): AppState {
                 interruptions: 0,
             },
         ],
+        scenarios: [],
     };
 }

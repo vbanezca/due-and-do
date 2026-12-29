@@ -46,6 +46,7 @@ export interface AppState {
     evaluations: Evaluation[];
     tasks: Task[];
     sessions: FocusSession[];
+    scenarios: GradeScenario[];
 }
 
 export type FeasibilityStatus =
