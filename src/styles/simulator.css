@@ -410,3 +410,82 @@
 .sim-snapshot-item__actions [data-delete-scenario]:hover {
     background: var(--glass-pink-light);
 }
+
+/* single-course / semester mode toggle bar */
+.sim-mode-tabs {
+    display: inline-flex;
+    align-self: flex-start;
+    gap: 6px;
+    padding: 5px;
+    border-radius: var(--radius-pill);
+    border: 2px solid var(--metal-bronze);
+    background: linear-gradient(
+        180deg,
+        var(--parchment-top) 0%,
+        var(--parchment-bottom) 100%
+    );
+    box-shadow:
+        inset inset 0 1px 0 rgba(255, 255, 255, 0.85),
+        var(--shadow-cast-sm);
+}
+
+.sim-mode-tabs .tasks-tab {
+    padding: 7px 16px;
+    border-radius: var(--radius-pill);
+    color: var(--ink-secondary);
+    transition:
+        all background-color var(--duration-fast) var(--ease-glass),
+        color var(--duration-fast) var(--ease-glass),
+        box-shadow var(--duration-fast) var(--ease-glass);
+}
+
+.sim-mode-tabs .tasks-tab:hover {
+    background: rgba(255, 252, 244, 0.7);
+    color: var(--ink-primary);
+}
+
+.sim-mode-tabs .tasks-tab.is-active {
+    background: linear-gradient(
+        180deg,
+        var(--glass-amber-light) 0%,
+        var(--glass-amber-mid) 100%
+    );
+    color: var(--glass-amber-ink);
+    box-shadow:
+        inset inset 0 1px 0 rgba(255, 253, 246, 0.85),
+        0 0 0 1.5px var(--metal-umber);
+}
+
+/* semester projection summary and course rows */
+.sim-semester-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: var(--space-3);
+}
+
+.sim-semester-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-sm);
+    background: rgba(255, 253, 248, 0.65);
+    border: 1.5px solid rgba(93, 64, 50, 0.22);
+}
+
+.sim-semester-stat__value {
+    font-family: var(--font-serif);
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--ink-primary);
+    font-variant-numeric: tabular-nums lining-nums;
+}
+
+.sim-semester-row__title,
+.sim-semester-row__meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
