@@ -2,6 +2,7 @@ import bookOpen from "lucide-static/icons/book-open.svg?raw";
 import squareCheck from "lucide-static/icons/square-check.svg?raw";
 import timer from "lucide-static/icons/timer.svg?raw";
 import clipboardCheck from "lucide-static/icons/clipboard-check.svg?raw";
+import gauge from "lucide-static/icons/gauge.svg?raw";
 
 //this function incorporates in the svg lucide provides our css class and aria-hidden true"
 function styleIcon(svg: string, className = "ui-icon"): string {
@@ -12,5 +13,6 @@ export const ICONS = {
     courses: styleIcon(bookOpen),
     tasks: styleIcon(squareCheck),
     focus: styleIcon(timer),
+    simulator: styleIcon(gauge),
     checklist: styleIcon(clipboardCheck),
 } as const;
