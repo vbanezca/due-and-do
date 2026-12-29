@@ -1,6 +1,19 @@
-import { getState } from "../store/appStore";
-import type { SimulationResult } from "../types/models";
 import {
+    deleteScenario,
+    getCourseScenarios,
+    getState,
+    loadDemoData,
+    saveScenario,
+} from "../store/appStore";
+import type {
+    Evaluation,
+    FeasibilityStatus,
+    SimulationResult,
+} from "../types/models";
+import {
+    buildBestCaseScores,
+    buildRealisticScores,
+    compareScenarios,
     rankEvaluationSensitivity,
     simulateCourseGrade,
     setHypotheticalScore,
@@ -54,6 +67,93 @@ function renderStatsHtml(result: SimulationResult): string {
         <span>Remaining: ${result.remainingWeight}%</span>
         <span>Range: ${formatPct(result.minPossibleGrade)} to ${formatPct(result.maxPossibleGrade)}</span>
     `;
+}
+
+function formatDelta(delta: number | null): string {
+    if (delta === null) return "--";
+    const rounded = Math.round(delta * 10) / 10;
+    if (rounded === 0) return "0%";
+    const text = Number.isInteger(rounded) ? `${rounded}` : rounded.toFixed(1);
+    return rounded > 0 ? `+${text}%` : `${text}%`;
+}
+
+function renderFeasibilityPill(status: FeasibilityStatus): string {
+    const map: Record<FeasibilityStatus, { label: string; glass: string }> = {
+        guaranteed: { label: "Guaranteed", glass: "glass-sage" },
+        achievable: { label: "Achievable", glass: "glass-blue" },
+        stretch: { label: "Stretch", glass: "glass-amber" },
+        impossible: { label: "Impossible", glass: "glass-pink" },
+    };
+    const item = map[status];
+    return `<span class="glass-pane glass-pill ${item.glass}">${item.label}</span>`;
+}
+
+function renderComparisonRowsHtml(
+    courseEvals: Evaluation[],
+    targetGrade: number,
+    currentScores: Record<string, number>,
+): string {
+    const currentResult = simulateCourseGrade(
+        courseEvals,
+        targetGrade,
+        currentScores,
+    );
+    const realisticCmp = compareScenarios(
+        courseEvals,
+        targetGrade,
+        currentScores,
+        buildRealisticScores(courseEvals),
+    );
+    const bestCmp = compareScenarios(
+        courseEvals,
+        targetGrade,
+        currentScores,
+        buildBestCaseScores(courseEvals),
+    );
+
+    const rows = [
+        {
+            name: "Current (What-If)",
+            result: currentResult,
+            deltaText: "Baseline",
+            preset: "",
+        },
+        {
+            name: "Realistic",
+            result: realisticCmp.next,
+            deltaText: formatDelta(realisticCmp.projectedDelta),
+            preset: "realistic",
+        },
+        {
+            name: "Best Case",
+            result: bestCmp.next,
+            deltaText: formatDelta(bestCmp.projectedDelta),
+            preset: "best",
+        },
+    ];
+
+    return rows
+        .map((row) => {
+            const reqText =
+                row.result.remainingWeight === 0
+                    ? "Done"
+                    : formatPct(row.result.requiredRemainingScore);
+            const actionHtml = row.preset
+                ? `<button type="button" class="bronze-btn bronze-btn--ivory bronze-btn--compact" data-apply-preset="${row.preset}">Apply</button>`
+                : `<span class="meta-text">--</span>`;
+
+            return `
+                <tr>
+                    <td><strong>${row.name}</strong></td>
+                    <td class="lining-nums">${formatPct(row.result.projectedGrade)}</td>
+                    <td class="lining-nums">${row.deltaText}</td>
+                    <td class="lining-nums">${reqText}</td>
+                    <td>${renderFeasibilityPill(row.result.feasibility)}</td>
+                    <td>${actionHtml}</td>
+                </tr>
+            `;
+        })
+        .join("");
 }
 
 export function renderSimulator(container: HTMLElement): void {
@@ -169,6 +269,52 @@ export function renderSimulator(container: HTMLElement): void {
                   )
                   .join("");
 
+    const savedScenarios = getCourseScenarios(course.id);
+    const savedScenariosHtml =
+        savedScenarios.length === 0
+            ? `<li class="meta-text">No saved snapshots for this course yet.</li>`
+            : savedScenarios
+                  .map((scenario) => {
+                      const cleanScores = sanitizeHypotheticalScores(
+                          courseEvals,
+                          scenario.hypotheticalScores,
+                      );
+                      const snapResult = simulateCourseGrade(
+                          courseEvals,
+                          targetGrade,
+                          cleanScores,
+                      );
+
+                      return `
+                            <li class="sim-snapshot-item">
+                                <div class="sim-snapshot-item__info">
+                                    <strong>${escapeHtml(scenario.name)}</strong>
+                                    <span class="meta-text lining-nums">
+                                        Projected: ${formatPct(snapResult.projectedGrade)}
+                                    </span>
+                                    ${renderFeasibilityPill(snapResult.feasibility)}
+                                </div>
+                                <div class="sim-snapshot-item__actions">
+                                    <button
+                                        type="button"
+                                        class="bronze-btn bronze-btn--ivory bronze-btn--compact"
+                                        data-apply-scenario="${scenario.id}"
+                                    >
+                                        Apply
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="bronze-btn bronze-btn--ivory bronze-btn--compact"
+                                        data-delete-scenario="${scenario.id}"
+                                    >
+                                        Delete
+                                    </button>
+                                </div>
+                            </li>
+                        `;
+                  })
+                  .join("");
+
     container.innerHTML = `
         <div class="sim-view">
             <section class="bronze-frame">
@@ -240,6 +386,49 @@ export function renderSimulator(container: HTMLElement): void {
                     </ul>
                 </div>
             </section>
+
+            <section class="bronze-frame">
+                <div class="parchment-panel sim-panel">
+                    <h3 class="heading-panel">Scenario Comparison</h3>
+                    <div class="sim-table-wrap">
+                        <table class="sim-compare-table">
+                            <thead>
+                                <tr>
+                                    <th>Scenario</th>
+                                    <th>Projected</th>
+                                    <th>vs. Current</th>
+                                    <th>Req. Remaining</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sim-compare-body">
+                                ${renderComparisonRowsHtml(courseEvals, targetGrade, scores)}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3 class="heading-panel">Saved Snapshots</h3>
+                    <form id="sim-save-scenario-form" class="sim-snapshot-form">
+                        <input
+                            type="text"
+                            id="sim-scenario-name"
+                            class="input"
+                            placeholder="e.g. Ace Final Exam"
+                            required
+                        />
+                        <button
+                            type="submit"
+                            class="bronze-btn bronze-btn--amber bronze-btn--compact"
+                        >
+                            Save Snapshot
+                        </button>
+                    </form>
+                    <ul class="sim-snapshots-list">
+                        ${savedScenariosHtml}
+                    </ul>
+                </div>
+            </section>
         </div>
     `;
 
@@ -248,6 +437,8 @@ export function renderSimulator(container: HTMLElement): void {
     const solverTextEl =
         container.querySelector<HTMLElement>("#sim-solver-text");
     const statsEl = container.querySelector<HTMLElement>("#sim-stats");
+    const compareBodyEl =
+        container.querySelector<HTMLTableSectionElement>("#sim-compare-body");
 
     const updateLiveSimulation = (): void => {
         const currentScores = scoresByCourse[course.id] ?? {};
@@ -264,6 +455,13 @@ export function renderSimulator(container: HTMLElement): void {
         }
         if (statsEl) {
             statsEl.innerHTML = renderStatsHtml(nextResult);
+        }
+        if (compareBodyEl) {
+            compareBodyEl.innerHTML = renderComparisonRowsHtml(
+                courseEvals,
+                currentTarget,
+                currentScores,
+            );
         }
     };
 
@@ -335,6 +533,67 @@ export function renderSimulator(container: HTMLElement): void {
                     evalId,
                 );
                 renderSimulator(container);
+            });
+        });
+
+    // use delegation on tbody so preset Apply buttons stay live after slider updates
+    compareBodyEl?.addEventListener("click", (event) => {
+        const target = event.target as HTMLElement;
+        const btn = target.closest<HTMLButtonElement>("[data-apply-preset]");
+        if (!btn) return;
+
+        const preset = btn.dataset.applyPreset;
+        if (preset === "realistic") {
+            scoresByCourse[course.id] = buildRealisticScores(courseEvals);
+            renderSimulator(container);
+        } else if (preset === "best") {
+            scoresByCourse[course.id] = buildBestCaseScores(courseEvals);
+            renderSimulator(container);
+        }
+    });
+
+    const saveForm = container.querySelector<HTMLFormElement>(
+        "#sim-save-scenario-form",
+    );
+    const nameInput =
+        container.querySelector<HTMLInputElement>("#sim-scenario-name");
+    saveForm?.addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (!nameInput) return;
+
+        const saved = saveScenario(
+            course.id,
+            nameInput.value,
+            scoresByCourse[course.id] ?? {},
+        );
+        if (saved) {
+            nameInput.value = "";
+        }
+    });
+
+    container
+        .querySelectorAll<HTMLButtonElement>("[data-apply-scenario]")
+        .forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const id = btn.dataset.applyScenario;
+                const found = savedScenarios.find((s) => s.id === id);
+                if (!found) return;
+
+                scoresByCourse[course.id] = sanitizeHypotheticalScores(
+                    courseEvals,
+                    found.hypotheticalScores,
+                );
+                renderSimulator(container);
+            });
+        });
+
+    container
+        .querySelectorAll<HTMLButtonElement>("[data-delete-scenario]")
+        .forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const id = btn.dataset.deleteScenario;
+                if (!id) return;
+                deleteScenario(id);
             });
         });
 }
