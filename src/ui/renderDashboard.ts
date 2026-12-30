@@ -1,6 +1,8 @@
 import { getState, loadDemoData, toggleTaskComplete } from "../store/appStore";
 import { rankTasksByROI } from "../engine/priorityEngine";
 import { simulateCourseGrade } from "../engine/simulator";
+import { getSubtaskProgress } from "../engine/taskGraph";
+
 import { setView } from "./router";
 import { createStatBridgeSvg } from "./stainedGlassSvg";
 import { resolveCourseColor } from "../constants/courseColors";
@@ -86,17 +88,22 @@ export function renderDashboard(container: HTMLElement): void {
             0,
             task.estimatedMinutes - task.actualMinutes,
         );
-        const weightPart = linkedEval
-            ? `Weight: ${linkedEval.weight}% <span class="meta-separator">&middot;</span> `
-            : "";
+        const stepsPart =
 
+                <h2 class="heading-hero">${escapeHtml(task.title)}</h2>
+                </p>
+                ? ` <span class="meta-separator">&middot;</span> ${subProgress.done}/${subProgress.total} `        const weightPart = linkedEval            ? `Weight: ${linkedEval.weight}% <span class="meta-separator">&middot;</span> `
+            : "";
+        const subProgress = getSubtaskProgress(task);
+            subProgress.total > 0
+steps`
+                <p class="meta-text lining-nums">
+            </div>
+ : "";
         heroInnerHtml = `
             <div class="hero-content">
-                <h2 class="heading-hero">${escapeHtml(task.title)}</h2>
-                <p class="meta-text lining-nums">
-                    ${weightPart}${remainingMinutes}m Left
-                </p>
-            </div>
+                    ${weightPart}${remainingMinutes}m Left${stepsPart}
+               `)
             <div class="hero-actions">
                 <button type="button" class="bronze-btn bronze-btn--amber"
                 data-action="start-focus" data-task-id="${task.id}">
