@@ -16,6 +16,18 @@ export interface Evaluation {
     score?: number;
     status: "upcoming" | "in_progress" | "graded";
 }
+export interface Subtask {
+    id: string;
+    title: string;
+    done: boolean;
+}
+
+export type RecurrenceFrequency = "weekly" | "biweekly" | "custom";
+
+export interface RecurrenceRule {
+    frequency: RecurrenceFrequency;
+    intervalDays?: number;
+}
 
 export interface Task {
     id: string;
@@ -27,6 +39,11 @@ export interface Task {
     actualMinutes: number;
     completed: boolean;
     createdAt: number; //for ordering and filtering
+    subtasks?: Subtask[];
+    blockedByTaskIds?: string[];
+    recurrence?: RecurrenceRule;
+    parentSeriesId?: string;
+}
 }
 
 export interface FocusSession {
