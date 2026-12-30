@@ -1,13 +1,17 @@
 import {
+    addSubtask,
     addTask,
+    deleteSubtask,
     deleteTask,
     getState,
     loadDemoData,
     restoreTask,
+    toggleSubtask,
     toggleTaskComplete,
     updateTask,
 } from "../store/appStore";
 import { rankTasksByROI } from "../engine/priorityEngine";
+import { getSubtaskProgress } from "../engine/taskGraph";
 import { resolveCourseColor } from "../constants/courseColors";
 import type { Task } from "../types/models";
 import { escapeHtml } from "./escapeHtml";
@@ -19,6 +23,9 @@ let courseFilter = "all";
 let searchQuery = "";
 let lastDeletedTask: Task | null = null;
 let undoTimerId: number | null = null;
+// keeps subtask drawers open across store re-renders
+const expandedTaskIds = new Set<string>();
+
 
 export function renderTasks(container: HTMLElement): void {
     const state = getState();
@@ -76,50 +83,141 @@ export function renderTasks(container: HTMLElement): void {
                           metaParts.unshift(`Weight: ${linkedEval.weight}%`);
                       }
 
-                      return `
-                            <li class="task-item ${task.completed ? "task-item--done" : ""}">
-                            <label class="task-item__check">
-                                <input
-                                    type="checkbox"
-                                    class="task-checkbox bronze-checkbox"
-                                    data-task-id="${task.id}"
-                                    ${task.completed ? "checked" : ""}
-                                />
-                                <span class="task-item__text">
-                                    <span class="task-item__title">${escapeHtml(task.title)}</span>
-                                    <span class="task-item__meta meta-text lining-nums">
-                                        ${metaParts.join(" &middot; ")}
-                                    </span>
-                                </span>
-                            </label>
+                      const progress = getSubtaskProgress(task);
+                      const isExpanded = expandedTaskIds.has(task.id);
+                      const pct =
+                          progress.total > 0
+                              ? Math.round(
+                                    (progress.done / progress.total) * 100,
+                              )
+                              : 0;
 
-                            <div class="task-item__actions">
-                                ${
-                                    course
-                                        ? `<span class="glass-pane glass-pill" data-course-color="${color}">${escapeHtml(course.code)}</span>`
-                                        : ""
-                                }
-
-                                <button 
-                                    type="button"
-                                    class="task-edit-btn"
-                                    data-edit-task="${task.id}"
-                                    title="Edit task"
-                                >
-                                    Edit
-                                </button>
-
+                      const stepsBtnHtml =
+                          progress.total > 0
+                              ? `
                                 <button
                                     type="button"
-                                    class="eval-delete-btn"
-                                    data-delete-task="${task.id}"
-                                    title="Delete task"
+                                    class="subtask-toggle-btn lining-nums"
+                                    data-toggle-subtasks="${task.id}"
+                                    aria-expanded="${isExpanded}"
                                 >
-                                    &times;
+                                    <span>${progress.done}/${progress.total} steps</span>
+                                    <span class="subtask-mini-bar" aria-hidden="true">
+                                        <span class="subtask-mini-bar__fill" style="width: ${pct}%"></span>
+                                    </span>
                                 </button>
+                            `
+                              : `
+                                <button
+                                    type="button"
+                                    class="subtask-toggle-btn"
+                                    data-toggle-subtasks="${task.id}"
+                                    aria-expanded="${isExpanded}"
+                                >
+                                    + Steps
+                                </button>
+                            `;
+
+                      const subtasks = task.subtasks ?? [];
+                      const drawerHtml = !isExpanded                          ? ""
+                          : `
+                            <div class="subtask-drawer">
+                                <ul class="subtask-list">
+                                    ${
+                                        subtasks.length === 0
+                                            ? `<li class="meta-text">No steps yet. Break this task down below.</li>`
+                                            : subtasks                                                  .map(
+                                                      (sub) => `
+                                                    <li class="subtask-item ${sub.done ? "subtask-item--done" : ""}">
+                                                        <label class="subtask-item__check">
+                                                            <input
+                                                                type="checkbox"
+                                                                class="bronze-checkbox"
+                                                                data-subtask-toggle
+                                                                data-task-id="${task.id}"
+                                                                data-subtask-id="${sub.id}"
+                                                                ${sub.done ? "checked" : ""}
+                                                            />
+                                                            <span class="subtask-item__title">${escapeHtml(sub.title)}</span>
+                                                        </label>
+                                                        <button
+                                                            type="button"
+                                                            class="eval-delete-btn"
+                                                            data-subtask-delete
+                                                            data-task-id="${task.id}"
+                                                            data-subtask-id="${sub.id}"
+                                                            title="Remove step"
+                                                        >
+                                                            &times;
+                                                        </button>
+                                                    </li>
+                                                `,
+                                            )
+                                                  .join("")
+                                    }
+                                </ul>
+                                <form class="subtask-add-form" data-subtask-form="${task.id}">
+                                    <input
+                                        type="text"
+                                        class="input subtask-add-input"
+                                        placeholder="Add a step..."
+                                        required
+                                    />
+                                    <button type="submit" class="bronze-btn bronze-btn--ivory bronze-btn--compact">
+                                        Add
+                                    </button>
+                                </form>
                             </div>
+                        `;
+
+                      return `
+                        <li class="task-row-wrap">
+                            <div class="task-item ${task.completed ? "task-item--done" : ""}">
+                                <label class="task-item__check">
+                                    <input
+                                        type="checkbox"
+                                        class="task-checkbox bronze-checkbox"
+                                        data-task-id="${task.id}"
+                                        ${task.completed ? "checked" : ""}
+                                    />
+                                    <span class="task-item__text">
+                                        <span class="task-item__title">${escapeHtml(task.title)}</span>
+                                        <span class="task-item__meta meta-text lining-nums">
+                                            ${metaParts.join(" &middot; ")}
+                                        </span>
+                                    </span>
+                                </label>
+
+                                <div class="task-item__actions">
+                                    ${stepsBtnHtml}
+                                    ${
+                                        course                                            ? `<span class="glass-pane glass-pill" data-course-color="${color}">${escapeHtml(course.code)}</span>`
+                                            : ""
+                                    }
+
+                                    <button
+                                        type="button"
+                                        class="task-edit-btn"
+                                        data-edit-task="${task.id}"
+                                        title="Edit task"
+                                    >
+                                        Edit
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        class="eval-delete-btn"
+                                        data-delete-task="${task.id}"
+                                        title="Delete task"
+                                    >
+                                        &times;
+                                    </button>
+                                </div>
+                            </div>
+                            ${drawerHtml}
                         </li>
                         `;
+
                   })
                   .join("");
 
@@ -361,6 +459,70 @@ export function renderTasks(container: HTMLElement): void {
                 }
             });
         });
+    // expand or collapse subtask drawer
+    container        .querySelectorAll<HTMLButtonElement>("[data-toggle-subtasks]")
+        .forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const taskId = btn.dataset.toggleSubtasks;
+                if (!taskId) return;
+                if (expandedTaskIds.has(taskId)) {
+                    expandedTaskIds.delete(taskId);
+} else {
+                    expandedTaskIds.add(taskId);
+}
+                renderTasks(container);
+        });
+        });
+
+    // toggle a single subtask checkbox
+    container        .querySelectorAll<HTMLInputElement>("[data-subtask-toggle]")
+        .forEach((checkbox) => {
+            checkbox.addEventListener("change", () => {
+                const taskId = checkbox.dataset.taskId;
+                const subtaskId = checkbox.dataset.subtaskId;
+                if (taskId && subtaskId) {
+                    toggleSubtask(taskId, subtaskId);
+}
+            });
+        });
+
+    // delete a single subtask
+    container        .querySelectorAll<HTMLButtonElement>("[data-subtask-delete]")
+        .forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const taskId = btn.dataset.taskId;
+                const subtaskId = btn.dataset.subtaskId;
+                if (taskId && subtaskId) {
+                    deleteSubtask(taskId, subtaskId);
+}
+            });
+        });
+
+    // add a new subtask inside an open drawer and keep focus on its input
+    container        .querySelectorAll<HTMLFormElement>("[data-subtask-form]")
+        .forEach((subForm) => {
+            subForm.addEventListener("submit", (event) => {
+                event.preventDefault();
+                const taskId = subForm.dataset.subtaskForm;
+                const input =
+                    subForm.querySelector<HTMLInputElement>(
+                        ".subtask-add-input",
+        );
+                if (!taskId || !input) return;
+
+                const title = input.value.trim();
+                if (!title) return;
+
+                expandedTaskIds.add(taskId);
+                addSubtask(taskId, title);
+
+                const freshInput = container.querySelector<HTMLInputElement>(
+                    `[data-subtask-form="${taskId}"] .subtask-add-input`,
+        );
+                freshInput?.focus();
+            });
+        });
+)})})
 
     // demo button if no courses exist yet
     container
