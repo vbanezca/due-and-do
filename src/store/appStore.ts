@@ -1,11 +1,5 @@
 import type {
     AppState,
-}
-import {
-    getNextRecurrenceDate,
-    wouldCreateCycle,
-} from "../engine/taskGraph";
-
     Course,
     Evaluation,
     GradeScenario,
@@ -13,16 +7,9 @@ import {
     Subtask,
     Task,
 } from "../types/models";
-
-import type {
-    AppState,
-    Evaluation,
-    Course,
-    GradeScenario,
-    Task,
-} from "../types/models";
 import { createDemoState } from "./demoData";
 import { loadState, saveState } from "./storage";
+import { getNextRecurrenceDate, wouldCreateCycle } from "../engine/taskGraph";
 
 let state: AppState = loadState();
 const listeners: Array<() => void> = [];
@@ -47,7 +34,6 @@ export function loadDemoData(): void {
     notify();
 }
 
-
 export function addCourse(
     code: string,
     name: string,
@@ -68,7 +54,8 @@ export function addCourse(
 
 export function deleteCourse(courseId: string): void {
     const removedTaskIds = new Set(
-        state.tasks            .filter((task) => task.courseId === courseId)
+        state.tasks
+            .filter((task) => task.courseId === courseId)
             .map((task) => task.id),
     );
 
@@ -92,22 +79,6 @@ export function deleteCourse(courseId: string): void {
     state.scenarios = state.scenarios.filter(
         (scenario) => scenario.courseId !== courseId,
     );
-    notify();
-}
-
-export function deleteCourse(courseId: string): void {
-    state.courses = state.courses.filter((course) => course.id !== courseId);
-    state.evaluations = state.evaluations.filter(
-        (ev) => ev.courseId !== courseId,
-    );
-    state.tasks = state.tasks.filter((task) => task.courseId !== courseId);
-    state.sessions = state.sessions.filter(
-        (session) => session.courseId !== courseId,
-    );
-    state.scenarios = state.scenarios.filter(
-        (scenario) => scenario.courseId !== courseId,
-    );
-    notify();
 }
 
 export function addTask(
@@ -156,11 +127,12 @@ export function toggleTaskComplete(taskId: string): void {
         );
 
         if (!alreadyExists) {
-            const freshSubtasks: Subtask[] | undefined = task.subtasks                ? task.subtasks.map((sub) => ({
+            const freshSubtasks: Subtask[] | undefined = task.subtasks
+                ? task.subtasks.map((sub) => ({
                       id: crypto.randomUUID(),
                       title: sub.title,
                       done: false,
-            }))
+                  }))
                 : undefined;
 
             state.tasks.push({
@@ -180,13 +152,6 @@ export function toggleTaskComplete(taskId: string): void {
         }
     }
 
-    notify();
-}
-}
-export function toggleTaskComplete(taskId: string): void {
-    const task = state.tasks.find((item) => item.id === taskId);
-    if (!task) return;
-    task.completed = !task.completed;
     notify();
 }
 
@@ -287,42 +252,6 @@ export function deleteTask(taskId: string): Task | null {
     notify();
     return removed;
 }
-}
-// edit an existing task
-export function updateTask(
-    taskId: string,
-    updates: {
-        title?: string;
-        courseId?: string;
-        evaluationId?: string;
-        dueDate?: string;
-        estimatedMinutes?: number;
-    },
-): void {
-    const task = state.tasks.find((item) => item.id === taskId);
-    if (!task) return;
-
-    if (updates.title !== undefined) task.title = updates.title.trim();
-    if (updates.courseId !== undefined) task.courseId = updates.courseId;
-    if ("evaluationId" in updates) task.evaluationId = updates.evaluationId;
-    if (updates.dueDate !== undefined) task.dueDate = updates.dueDate;
-    if (updates.estimatedMinutes !== undefined) {
-        task.estimatedMinutes = updates.estimatedMinutes;
-    }
-
-    notify();
-}
-
-//delete a task and return it so the ui can offer an undo button
-export function deleteTask(taskId: string): Task | null {
-    const index = state.tasks.findIndex((item) => item.id === taskId);
-    if (index === -1) return null;
-
-    const [removed] = state.tasks.splice(index, 1);
-    notify();
-    return removed;
-}
-
 // put a deleted task back if the user clicks undo
 export function restoreTask(task: Task): void {
     const exists = state.tasks.some((item) => item.id === task.id);
@@ -407,7 +336,7 @@ export function addSubtask(taskId: string, title: string): void {
 
     if (!task.subtasks) {
         task.subtasks = [];
-}
+    }
     task.subtasks.push({
         id: crypto.randomUUID(),
         title: trimmed,
@@ -450,7 +379,6 @@ export function addTaskBlocker(taskId: string, blockerId: string): boolean {
     return true;
 }
 
-
 export function removeTaskBlocker(taskId: string, blockerId: string): void {
     const task = state.tasks.find((item) => item.id === taskId);
     if (!task || !task.blockedByTaskIds) return;
@@ -460,5 +388,3 @@ export function removeTaskBlocker(taskId: string, blockerId: string): void {
     );
     notify();
 }
-)}}
-

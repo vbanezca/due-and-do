@@ -218,7 +218,8 @@
     font-size: var(--text-xs);
     font-weight: 700;
     cursor: pointer;
-    transition:all        background-color var(--duration-fast) var(--ease-glass),
+    transition:
+        all background-color var(--duration-fast) var(--ease-glass),
         border-color var(--duration-fast) var(--ease-glass);
 }
 
@@ -361,15 +362,14 @@
     .subtask-drawer {
         margin-left: 10px;
         padding: var(--space-3);
-}
+    }
 
     .subtask-add-form,
     .blocker-picker-row {
         flex-wrap: wrap;
-}
+    }
 
     .task-item__actions {
         flex-wrap: wrap;
+    }
 }
-}
-}}

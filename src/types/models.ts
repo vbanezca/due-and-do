@@ -44,8 +44,6 @@ export interface Task {
     recurrence?: RecurrenceRule;
     parentSeriesId?: string;
 }
-}
-
 export interface FocusSession {
     id: string;
     taskId: string; //associated with a task

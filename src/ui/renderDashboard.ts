@@ -88,22 +88,21 @@ export function renderDashboard(container: HTMLElement): void {
             0,
             task.estimatedMinutes - task.actualMinutes,
         );
-        const stepsPart =
-
-                <h2 class="heading-hero">${escapeHtml(task.title)}</h2>
-                </p>
-                ? ` <span class="meta-separator">&middot;</span> ${subProgress.done}/${subProgress.total} `        const weightPart = linkedEval            ? `Weight: ${linkedEval.weight}% <span class="meta-separator">&middot;</span> `
+        const weightPart = linkedEval
+            ? `Weight: ${linkedEval.weight}% <span class="meta-separator">&middot;</span> `
             : "";
         const subProgress = getSubtaskProgress(task);
+        const stepsPart =
             subProgress.total > 0
-steps`
-                <p class="meta-text lining-nums">
-            </div>
- : "";
+                ? ` <span class="meta-separator">&middot;</span> ${subProgress.done}/${subProgress.total} steps`
+                : "";
         heroInnerHtml = `
             <div class="hero-content">
+                <h2 class="heading-hero">${escapeHtml(task.title)}</h2>
+                <p class="meta-text lining-nums">
                     ${weightPart}${remainingMinutes}m Left${stepsPart}
-               `)
+                </p>
+            </div>
             <div class="hero-actions">
                 <button type="button" class="bronze-btn bronze-btn--amber"
                 data-action="start-focus" data-task-id="${task.id}">

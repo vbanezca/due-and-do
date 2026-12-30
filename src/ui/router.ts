@@ -31,7 +31,7 @@ export function renderApp(): void {
             renderFocus(container);
             break;
         case "simulator":
-            renderFocus(container);
+            renderSimulator(container);
             break;
     }
 }

@@ -65,4 +65,3 @@ export function rankTasksByROI(
         }))
         .sort((a, b) => b.roi.score - a.roi.score);
 }
-}})

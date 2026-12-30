@@ -25,7 +25,6 @@ import type {
 } from "../types/models";
 
 import { escapeHtml } from "./escapeHtml";
-import { Container } from "lucide-static";
 
 type StatusFilter = "all" | "active" | "done";
 
@@ -36,7 +35,6 @@ let lastDeletedTask: Task | null = null;
 let undoTimerId: number | null = null;
 // keeps subtask drawers open across store re-renders
 const expandedTaskIds = new Set<string>();
-
 
 function formatRecurrenceLabel(rule: RecurrenceRule): string {
     if (rule.frequency === "weekly") return "Weekly";
@@ -106,7 +104,7 @@ export function renderTasks(container: HTMLElement): void {
                           progress.total > 0
                               ? Math.round(
                                     (progress.done / progress.total) * 100,
-                              )
+                                )
                               : 0;
 
                       const stepsBtnHtml =
@@ -136,14 +134,16 @@ export function renderTasks(container: HTMLElement): void {
                             `;
 
                       const subtasks = task.subtasks ?? [];
-                      const drawerHtml = !isExpanded                          ? ""
+                      const drawerHtml = !isExpanded
+                          ? ""
                           : `
                             <div class="subtask-drawer">
                                 <ul class="subtask-list">
                                     ${
                                         subtasks.length === 0
                                             ? `<li class="meta-text">No steps yet. Break this task down below.</li>`
-                                            : subtasks                                                  .map(
+                                            : subtasks
+                                                  .map(
                                                       (sub) => `
                                                     <li class="subtask-item ${sub.done ? "subtask-item--done" : ""}">
                                                         <label class="subtask-item__check">
@@ -169,7 +169,7 @@ export function renderTasks(container: HTMLElement): void {
                                                         </button>
                                                     </li>
                                                 `,
-                                            )
+                                                  )
                                                   .join("")
                                     }
                                 </ul>
@@ -194,7 +194,8 @@ export function renderTasks(container: HTMLElement): void {
                       const blocked =
                           !task.completed && isTaskBlocked(task, state.tasks);
 
-                      const blockerBadgeHtml = blocked                          ? `<span class="task-blocker-badge">${
+                      const blockerBadgeHtml = blocked
+                          ? `<span class="task-blocker-badge">${
                                 activeBlockers.length === 1
                                     ? `Blocked by: ${escapeHtml(activeBlockers[0].title)}`
                                     : `Blocked by ${activeBlockers.length} tasks`
@@ -206,7 +207,8 @@ export function renderTasks(container: HTMLElement): void {
                           : "";
 
                       const badgesHtml =
-                          blockerBadgeHtml || recurChipHtml                              ? `<span class="task-badges">${blockerBadgeHtml}${recurChipHtml}</span>`
+                          blockerBadgeHtml || recurChipHtml
+                              ? `<span class="task-badges">${blockerBadgeHtml}${recurChipHtml}</span>`
                               : "";
 
                       return `
@@ -227,12 +229,12 @@ export function renderTasks(container: HTMLElement): void {
                                         ${badgesHtml}
                                     </span>
                                 </label>
-``)
 
                                 <div class="task-item__actions">
                                     ${stepsBtnHtml}
                                     ${
-                                        course                                            ? `<span class="glass-pane glass-pill" data-course-color="${color}">${escapeHtml(course.code)}</span>`
+                                        course
+                                            ? `<span class="glass-pane glass-pill" data-course-color="${color}">${escapeHtml(course.code)}</span>`
                                             : ""
                                     }
 
@@ -258,7 +260,6 @@ export function renderTasks(container: HTMLElement): void {
                             ${drawerHtml}
                         </li>
                         `;
-
                   })
                   .join("");
 
@@ -544,46 +545,50 @@ export function renderTasks(container: HTMLElement): void {
             });
         });
     // expand or collapse subtask drawer
-    container        .querySelectorAll<HTMLButtonElement>("[data-toggle-subtasks]")
+    container
+        .querySelectorAll<HTMLButtonElement>("[data-toggle-subtasks]")
         .forEach((btn) => {
             btn.addEventListener("click", () => {
                 const taskId = btn.dataset.toggleSubtasks;
                 if (!taskId) return;
                 if (expandedTaskIds.has(taskId)) {
                     expandedTaskIds.delete(taskId);
-} else {
+                } else {
                     expandedTaskIds.add(taskId);
-}
+                }
                 renderTasks(container);
-        });
+            });
         });
 
     // toggle a single subtask checkbox
-    container        .querySelectorAll<HTMLInputElement>("[data-subtask-toggle]")
+    container
+        .querySelectorAll<HTMLInputElement>("[data-subtask-toggle]")
         .forEach((checkbox) => {
             checkbox.addEventListener("change", () => {
                 const taskId = checkbox.dataset.taskId;
                 const subtaskId = checkbox.dataset.subtaskId;
                 if (taskId && subtaskId) {
                     toggleSubtask(taskId, subtaskId);
-}
+                }
             });
         });
 
     // delete a single subtask
-    container        .querySelectorAll<HTMLButtonElement>("[data-subtask-delete]")
+    container
+        .querySelectorAll<HTMLButtonElement>("[data-subtask-delete]")
         .forEach((btn) => {
             btn.addEventListener("click", () => {
                 const taskId = btn.dataset.taskId;
                 const subtaskId = btn.dataset.subtaskId;
                 if (taskId && subtaskId) {
                     deleteSubtask(taskId, subtaskId);
-}
+                }
             });
         });
 
     // add a new subtask inside an open drawer and keep focus on its input
-    container        .querySelectorAll<HTMLFormElement>("[data-subtask-form]")
+    container
+        .querySelectorAll<HTMLFormElement>("[data-subtask-form]")
         .forEach((subForm) => {
             subForm.addEventListener("submit", (event) => {
                 event.preventDefault();
@@ -591,7 +596,7 @@ export function renderTasks(container: HTMLElement): void {
                 const input =
                     subForm.querySelector<HTMLInputElement>(
                         ".subtask-add-input",
-        );
+                    );
                 if (!taskId || !input) return;
 
                 const title = input.value.trim();
@@ -602,11 +607,10 @@ export function renderTasks(container: HTMLElement): void {
 
                 const freshInput = container.querySelector<HTMLInputElement>(
                     `[data-subtask-form="${taskId}"] .subtask-add-input`,
-        );
+                );
                 freshInput?.focus();
             });
         });
-)})})
 
     // demo button if no courses exist yet
     container
@@ -695,40 +699,40 @@ export function renderTasks(container: HTMLElement): void {
 
     // edit task modal
     const editDialog =
-        Container.querySelector<HTMLDialogElement>("#edit-task-dialog");
+        container.querySelector<HTMLDialogElement>("#edit-task-dialog");
     const editForm =
-        Container.querySelector<HTMLFormElement>("#edit-task-form");
+        container.querySelector<HTMLFormElement>("#edit-task-form");
     const editIdInput =
-        Container.querySelector<HTMLInputElement>("#edit-task-id");
+        container.querySelector<HTMLInputElement>("#edit-task-id");
     const editTitleInput =
-        Container.querySelector<HTMLInputElement>("#edit-task-title");
+        container.querySelector<HTMLInputElement>("#edit-task-title");
     const editCourseSelect =
-        Container.querySelector<HTMLSelectElement>("#edit-task-course");
+        container.querySelector<HTMLSelectElement>("#edit-task-course");
     const editEvalSelect =
-        Container.querySelector<HTMLSelectElement>("#edit-task-eval");
+        container.querySelector<HTMLSelectElement>("#edit-task-eval");
     const editDueInput =
-        Container.querySelector<HTMLInputElement>("#edit-task-due");
+        container.querySelector<HTMLInputElement>("#edit-task-due");
     const editMinutesInput =
-        Container.querySelector<HTMLInputElement>("#edit-task-minutes");
-    const editRecurSelect = Container.querySelector<HTMLSelectElement>(
+        container.querySelector<HTMLInputElement>("#edit-task-minutes");
+    const editRecurSelect = container.querySelector<HTMLSelectElement>(
         "#edit-task-recurrence",
     );
-    const editIntervalWrap = Container.querySelector<HTMLElement>(
+    const editIntervalWrap = container.querySelector<HTMLElement>(
         "#edit-task-interval-wrap",
     );
-    const editIntervalInput = Container.querySelector<HTMLInputElement>(
+    const editIntervalInput = container.querySelector<HTMLInputElement>(
         "#edit-task-interval",
     );
-    const blockersListEl = Container.querySelector<HTMLElement>(
+    const blockersListEl = container.querySelector<HTMLElement>(
         "#edit-task-blockers-list",
     );
-    const blockerSelect = Container.querySelector<HTMLSelectElement>(
+    const blockerSelect = container.querySelector<HTMLSelectElement>(
         "#edit-task-blocker-select",
     );
-    const addBlockerBtn = Container.querySelector<HTMLButtonElement>(
+    const addBlockerBtn = container.querySelector<HTMLButtonElement>(
         "#edit-task-add-blocker",
     );
-    const blockerErrorEl = Container.querySelector<HTMLElement>(
+    const blockerErrorEl = container.querySelector<HTMLElement>(
         "#edit-task-blocker-error",
     );
 
@@ -744,9 +748,10 @@ export function renderTasks(container: HTMLElement): void {
 
         if (draftBlockerIds.length === 0) {
             blockersListEl.innerHTML = `<span class="meta-text">No prerequisites set.</span>`;
-    } else {
-            blockersListEl.innerHTML = draftBlockerIds                .map((bId) => {
-                    const found = statusFilter.tasks.find((t) => t.id === bId);
+        } else {
+            blockersListEl.innerHTML = draftBlockerIds
+                .map((bId) => {
+                    const found = state.tasks.find((t) => t.id === bId);
                     const label = found ? found.title : "Deleted task";
                     return `
                         <span class="blocker-chip">
@@ -761,17 +766,17 @@ export function renderTasks(container: HTMLElement): void {
                             </button>
                         </span>
                     `;
-            })
+                })
                 .join("");
-    }
+        }
 
-        const available = statusFilter.tasks.filter(
-            (t) =>
-                t.id !== currentTaskId && !draftBlockerIds.includes(t.id),
+        const available = state.tasks.filter(
+            (t) => t.id !== currentTaskId && !draftBlockerIds.includes(t.id),
         );
         blockerSelect.innerHTML = `
             <option value="">Choose a task...</option>
-            ${available                .map(
+            ${available
+                .map(
                     (t) =>
                         `<option value="${t.id}">${escapeHtml(t.title)}</option>`,
                 )
@@ -801,8 +806,9 @@ export function renderTasks(container: HTMLElement): void {
         if (!candidateId) return;
 
         // check cycle against current draft list before adding
-        const draftTasks = statusFilter.tasks.map((t) =>
-            t.id === currentTaskId                ? { ...t, blockedByTaskIds: draftBlockerIds }
+        const draftTasks = state.tasks.map((t) =>
+            t.id === currentTaskId
+                ? { ...t, blockedByTaskIds: draftBlockerIds }
                 : t,
         );
 
@@ -820,11 +826,12 @@ export function renderTasks(container: HTMLElement): void {
         renderModalBlockers(currentTaskId);
     });
 
-    Container        .querySelectorAll<HTMLButtonElement>("[data-edit-task]")
+    container
+        .querySelectorAll<HTMLButtonElement>("[data-edit-task]")
         .forEach((btn) => {
             btn.addEventListener("click", () => {
                 const id = btn.dataset.editTask;
-                const task = statusFilter.tasks.find((item) => item.id === id);
+                const task = state.tasks.find((item) => item.id === id);
                 if (
                     !task ||
                     !editDialog ||
@@ -835,7 +842,8 @@ export function renderTasks(container: HTMLElement): void {
                     !editDueInput ||
                     !editMinutesInput ||
                     !editRecurSelect ||
-                    !editIntervalInput                ) {
+                    !editIntervalInput
+                ) {
                     return;
                 }
 
@@ -852,7 +860,7 @@ export function renderTasks(container: HTMLElement): void {
                 );
                 syncIntervalVisibility();
 
-                draftBlockerIds = [...Container(task.blockedByTaskIds ?? [])];
+                draftBlockerIds = [...(task.blockedByTaskIds ?? [])];
                 if (blockerErrorEl) blockerErrorEl.hidden = true;
                 renderModalBlockers(task.id);
 
@@ -860,10 +868,12 @@ export function renderTasks(container: HTMLElement): void {
             });
         });
 
-    Container        .querySelector("#close-edit-task")
+    container
+        .querySelector("#close-edit-task")
         ?.addEventListener("click", () => editDialog?.close());
 
-    Container        .querySelector("#cancel-edit-task")
+    container
+        .querySelector("#cancel-edit-task")
         ?.addEventListener("click", () => editDialog?.close());
 
     editForm?.addEventListener("submit", (event) => {
@@ -876,7 +886,8 @@ export function renderTasks(container: HTMLElement): void {
             !editDueInput ||
             !editMinutesInput ||
             !editRecurSelect ||
-            !editIntervalInput        ) {
+            !editIntervalInput
+        ) {
             return;
         }
 
@@ -907,5 +918,4 @@ export function renderTasks(container: HTMLElement): void {
         });
         editDialog?.close();
     });
-)))}`)
 }
