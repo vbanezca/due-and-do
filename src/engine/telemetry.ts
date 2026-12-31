@@ -1,4 +1,5 @@
-import type { Course, FocusSession } from "../types/models";
+import type { Course, Evaluation, FocusSession, Task } from "../types/models";
+import { calculateCourseStanding } from "./gradeMath";
 
 export type TimeframeKey = "7d" | "30d" | "term";
 
@@ -348,4 +349,256 @@ export function buildHeatmapMatrix(
     });
 
     return { weeks: grid, monthLabels, maxMinutes };
+}
+export interface CourseEstimationStats {
+    courseId: string;
+    code: string;
+    name: string;
+    estimatedMinutes: number;
+    actualMinutes: number;
+    biasPercent: number;
+    sampleCount: number;
+}
+
+export interface EstimationAccuracySummary {
+    overallEstimatedMinutes: number;
+    overallActualMinutes: number;
+    overallBiasPercent: number | null;
+    sampleCount: number;
+    byCourse: CourseEstimationStats[];
+}
+
+export interface HourlyBucket {
+    hour: number;
+    totalMinutes: number;
+    sessionCount: number;
+    totalInterruptions: number;
+    avgInterruptionsPerSession: number;
+}
+
+export interface InterruptionStats {
+    totalInterruptions: number;
+    avgPerSession: number;
+    cleanSessionRate: number;
+}
+
+export type EfficiencyQuadrant =
+    | "High Efficiency"
+    | "Heavy Effort"
+    | "Light & Strong"
+    | "Needs Focus";
+
+export interface HoursVsGradePoint {
+    courseId: string;
+    code: string;
+    name: string;
+    color: string;
+    studyHours: number;
+    currentGrade: number | null;
+    targetGrade: number;
+    gradedWeight: number;
+    quadrant: EfficiencyQuadrant | null;
+}
+
+function roundOneDecimal(value: number): number {
+    return Math.round(value * 10) / 10;
+}
+
+function computeBiasPercent(estimated: number, actual: number): number {
+    if (estimated <= 0) return 0;
+    return roundOneDecimal(((actual - estimated) / estimated) * 100);
+}
+
+export function calculateEstimationAccuracy(
+    tasks: Task[],
+    courses: Course[],
+): EstimationAccuracySummary {
+    const loggedTasks = tasks.filter(
+        (t) => t.estimatedMinutes > 0 && t.actualMinutes > 0,
+    );
+
+    let overallEstimatedMinutes = 0;
+    let overallActualMinutes = 0;
+    for (const t of loggedTasks) {
+        overallEstimatedMinutes += t.estimatedMinutes;
+        overallActualMinutes += t.actualMinutes;
+    }
+
+    const overallBiasPercent =
+        loggedTasks.length > 0 && overallEstimatedMinutes > 0
+            ? computeBiasPercent(overallEstimatedMinutes, overallActualMinutes)
+            : null;
+
+    const byCourse: CourseEstimationStats[] = courses.map((c) => {
+        const courseTasks = loggedTasks.filter((t) => t.courseId === c.id);
+        const est = courseTasks.reduce((sum, t) => sum + t.estimatedMinutes, 0);
+        const act = courseTasks.reduce((sum, t) => sum + t.actualMinutes, 0);
+        return {
+            courseId: c.id,
+            code: c.code,
+            name: c.name,
+            estimatedMinutes: est,
+            actualMinutes: act,
+            biasPercent: courseTasks.length > 0 ? computeBiasPercent(est, act) : 0,
+            sampleCount: courseTasks.length,
+        };
+    });
+
+    return {
+        overallEstimatedMinutes,
+        overallActualMinutes,
+        overallBiasPercent,
+        sampleCount: loggedTasks.length,
+        byCourse,
+    };
+}
+
+export function buildHourlyProductivity(
+    sessions: FocusSession[],
+): HourlyBucket[] {
+    const buckets: HourlyBucket[] = [];
+    for (let h = 0; h < 24; h++) {
+        buckets.push({
+            hour: h,
+            totalMinutes: 0,
+            sessionCount: 0,
+            totalInterruptions: 0,
+            avgInterruptionsPerSession: 0,
+        });
+    }
+
+    for (const s of sessions) {
+        if (s.actualMinutes <= 0) continue;
+        const hour = new Date(s.startedAt).getHours();
+        const bucket = buckets[hour];
+        bucket.totalMinutes += s.actualMinutes;
+        bucket.sessionCount += 1;
+        bucket.totalInterruptions += s.interruptions;
+    }
+
+    for (const b of buckets) {
+        b.avgInterruptionsPerSession =
+            b.sessionCount > 0
+                ? roundOneDecimal(b.totalInterruptions / b.sessionCount)
+                : 0;
+    }
+
+    return buckets;
+}
+
+function formatHourShort(hour24: number): string {
+    const h = ((hour24 % 24) + 24) % 24;
+    if (h === 0) return "12 AM";
+    if (h === 12) return "12 PM";
+    return h < 12 ? `${h} AM` : `${h - 12} PM`;
+}
+
+export function findPeakFocusWindow(
+    hourlyBuckets: HourlyBucket[],
+    windowHours = 2,
+): string | null {
+    const total = hourlyBuckets.reduce((sum, b) => sum + b.totalMinutes, 0);
+    if (total === 0 || hourlyBuckets.length < 24) return null;
+
+    let bestStart = 0;
+    let bestMinutes = -1;
+
+    for (let start = 0; start < 24; start++) {
+        let sum = 0;
+        for (let offset = 0; offset < windowHours; offset++) {
+            sum += hourlyBuckets[(start + offset) % 24].totalMinutes;
+        }
+        if (sum > bestMinutes) {
+            bestMinutes = sum;
+            bestStart = start;
+        }
+    }
+
+    if (bestMinutes <= 0) return null;
+    return `${formatHourShort(bestStart)} - ${formatHourShort(bestStart + windowHours)}`;
+}
+
+export function calculateInterruptionStats(
+    sessions: FocusSession[],
+): InterruptionStats {
+    const logged = sessions.filter((s) => s.actualMinutes > 0);
+    if (logged.length === 0) {
+        return {
+            totalInterruptions: 0,
+            avgPerSession: 0,
+            cleanSessionRate: 0,
+        };
+    }
+
+    let totalInterruptions = 0;
+    let cleanCount = 0;
+    for (const s of logged) {
+        totalInterruptions += s.interruptions;
+        if (s.interruptions === 0) cleanCount += 1;
+    }
+
+    return {
+        totalInterruptions,
+        avgPerSession: roundOneDecimal(totalInterruptions / logged.length),
+        cleanSessionRate: Math.round((cleanCount / logged.length) * 100),
+    };
+}
+
+export function buildHoursVsGradePoints(
+    courses: Course[],
+    evaluations: Evaluation[],
+    sessions: FocusSession[],
+): HoursVsGradePoint[] {
+    const minutesByCourse = new Map<string, number>();
+    for (const s of sessions) {
+        if (s.actualMinutes <= 0) continue;
+        minutesByCourse.set(
+            s.courseId,
+            (minutesByCourse.get(s.courseId) ?? 0) + s.actualMinutes,
+        );
+    }
+
+    const rawPoints = courses.map((course) => {
+        const courseEvals = evaluations.filter(
+            (ev) => ev.courseId === course.id,
+        );
+        const standing = calculateCourseStanding(courseEvals);
+        const studyHours = roundOneDecimal(
+            (minutesByCourse.get(course.id) ?? 0) / 60,
+        );
+
+        return {
+            courseId: course.id,
+            code: course.code,
+            name: course.name,
+            color: course.color,
+            studyHours,
+            currentGrade:
+                standing.currentGrade !== null
+                    ? roundOneDecimal(standing.currentGrade)
+                    : null,
+            targetGrade: course.targetGrade,
+            gradedWeight: standing.gradedWeight,
+        };
+    });
+
+    const gradedPoints = rawPoints.filter((p) => p.currentGrade !== null);
+    const avgHours =
+        gradedPoints.length > 0
+            ? gradedPoints.reduce((sum, p) => sum + p.studyHours, 0) /
+              gradedPoints.length
+            : 0;
+
+    return rawPoints.map((p) => {
+        let quadrant: EfficiencyQuadrant | null = null;
+        if (p.currentGrade !== null) {
+            const highGrade = p.currentGrade >= 80;
+            const highHours = p.studyHours >= avgHours;
+            if (highGrade && !highHours) quadrant = "Light & Strong";
+            else if (highGrade && highHours) quadrant = "High Efficiency";
+            else if (!highGrade && highHours) quadrant = "Heavy Effort";
+            else quadrant = "Needs Focus";
+        }
+        return { ...p, quadrant };
+    });
 }
