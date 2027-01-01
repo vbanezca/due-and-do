@@ -8,12 +8,21 @@ import {
     calculateInterruptionStats,
     calculateStudyStreaks,
     filterSessionsByTimeframe,
+    findPeakFocusWindow,
+    toLocalDateKey,
     type TimeframeKey,
 } from "../engine/telemetry";
+import {
+    buildCourseSummaryCsv,
+    buildFocusSessionsCsv,
+    downloadCsvFile,
+} from "../store/csvExport";
 import { renderHeatmapSvg } from "./charts/heatmapSvg";
 import { renderWeeklyBarChartSvg } from "./charts/barChartSvg";
 import { renderScatterPlotSvg } from "./charts/scatterPlotSvg";
 import { renderRadialClockSvg } from "./charts/radialClockSvg";
+import { escapeHtml } from "./escapeHtml";
+import { setView } from "./router";
 
 let activeTimeframe: TimeframeKey = "30d";
 
@@ -85,6 +94,74 @@ export function renderAnalytics(container: HTMLElement): void {
         { key: "term", label: "Full Term" },
     ];
 
+    const peakWindow = findPeakFocusWindow(hourlyBuckets, 2);
+
+    const calibrationItemsHtml = estimation.byCourse
+        .filter((c) => c.sampleCount > 0)
+        .map((c) => {
+            const absBias = Math.abs(c.biasPercent);
+            let pillClass = "calib-pill--good";
+            let note = "Well calibrated";
+            if (c.biasPercent > 10) {
+                pillClass = "calib-pill--under";
+                note = `Tasks take ~${absBias}% longer than estimated`;
+            } else if (c.biasPercent < -10) {
+                pillClass = "calib-pill--over";
+                note = `Finished ~${absBias}% faster than estimated`;
+            }
+
+            return `
+                <li class="insight-calib-row">
+                    <span><strong>${escapeHtml(c.code)}</strong>: ${note}</span>
+                    <span class="calib-pill ${pillClass} lining-nums">
+                        ${c.biasPercent > 0 ? `+${c.biasPercent}%` : `${c.biasPercent}%`}
+                    </span>
+                </li>
+            `;
+        })
+        .join("");
+
+    const insightsHtml =
+        scopedSessions.length === 0
+            ? `
+            <div class="insight-empty">
+                <p class="meta-text">Complete a Focus session to unlock peak hour detection and estimation calibration tips.</p>
+                <button type="button" id="analytics-go-focus" class="bronze-btn bronze-btn--amber bronze-btn--compact">
+                    Open Focus Timer
+                </button>
+            </div>
+        `
+            : `
+            <div class="insights-grid">
+                <div class="insight-card">
+                    <h4 class="insight-card__title">Peak Focus Window</h4>
+                    <p class="meta-text">
+                        ${
+                            peakWindow
+                                ? `Your strongest 2-hour block is <strong class="lining-nums">${escapeHtml(peakWindow)}</strong>. Schedule your hardest problem sets there.`
+                                : "Log a couple more sessions to detect your peak window."
+                        }
+                    </p>
+                </div>
+
+                <div class="insight-card">
+                    <h4 class="insight-card__title">Focus Quality</h4>
+                    <p class="meta-text lining-nums">
+                        <strong>${interruptions.cleanSessionRate}%</strong> of sessions had zero interruptions (${interruptions.avgPerSession} avg per session).
+                    </p>
+                </div>
+
+                <div class="insight-card insight-card--wide">
+                    <h4 class="insight-card__title">Estimation Calibration</h4>
+                    ${
+                        calibrationItemsHtml
+                            ? `<ul class="insight-calib-list">${calibrationItemsHtml}</ul>`
+                            : `<p class="meta-text">Log time on tasks with estimates to calibrate your planning accuracy.</p>`
+                    }
+                </div>
+            </div>
+        `;
+
     container.innerHTML = `
         <div class="analytics-view">
             <section class="bronze-frame">
@@ -95,6 +172,22 @@ export function renderAnalytics(container: HTMLElement): void {
                             <p class="meta-text">Focus patterns, course effort, and time calibration.</p>
                         </div>
                         <div class="analytics-header__actions">
+                            <div class="analytics-export-group">
+                                <button
+                                    type="button"
+                                    id="export-sessions-csv"
+                                    class="bronze-btn bronze-btn--ivory bronze-btn--compact"
+                                >
+                                    Export Sessions CSV
+                                </button>
+                                <button
+                                    type="button"
+                                    id="export-summary-csv"
+                                    class="bronze-btn bronze-btn--ivory bronze-btn--compact"
+                                >
+                                    Export Summary CSV
+                                </button>
+                            </div>
                             <div class="tasks-tabs" role="group" aria-label="Timeframe filter">
                                 ${timeframeTabs
                                     .map(
@@ -179,6 +272,13 @@ export function renderAnalytics(container: HTMLElement): void {
                 </article>
             </section>
 
+            <section class="bronze-frame">
+                <div class="parchment-panel analytics-panel">
+                    <h3 class="heading-panel">Actionable Study Insights</h3>
+                    ${insightsHtml}
+                </div>
+            </section>
+
             <div class="analytics-tooltip" id="analytics-tooltip" role="tooltip" hidden></div>
         </div>
     `;
@@ -197,9 +297,8 @@ export function renderAnalytics(container: HTMLElement): void {
         });
 
     // delegated tooltip for all svg [data-tip] elements
-    const tooltipEl = container.querySelector<HTMLElement>(
-        "#analytics-tooltip",
-    );
+    const tooltipEl =
+        container.querySelector<HTMLElement>("#analytics-tooltip");
     const viewEl = container.querySelector<HTMLElement>(".analytics-view");
 
     const showTip = (text: string, clientX: number, clientY: number): void => {
@@ -237,4 +336,32 @@ export function renderAnalytics(container: HTMLElement): void {
     });
 
     viewEl?.addEventListener("focusout", hideTip);
+    container
+        .querySelector("#export-sessions-csv")
+        ?.addEventListener("click", () => {
+            const today = toLocalDateKey(Date.now());
+            const csv = buildFocusSessionsCsv(
+                scopedSessions,
+                state.courses,
+                state.tasks,
+            );
+            downloadCsvFile(`due-and-do-sessions-${today}.csv`, csv);
+        });
+
+    container
+        .querySelector("#export-summary-csv")
+        ?.addEventListener("click", () => {
+            const today = toLocalDateKey(Date.now());
+            const csv = buildCourseSummaryCsv(
+                state.courses,
+                state.evaluations,
+                state.tasks,
+                scopedSessions,
+            );
+            downloadCsvFile(`due-and-do-summary-${today}.csv`, csv);
+        });
+
+    container
+        .querySelector("#analytics-go-focus")
+        ?.addEventListener("click", () => setView("focus"));
 }
