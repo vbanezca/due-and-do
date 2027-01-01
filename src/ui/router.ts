@@ -3,13 +3,15 @@ import { renderCourses } from "./renderCourse";
 import { renderTasks } from "./renderTasks";
 import { renderFocus } from "./renderFocus";
 import { renderSimulator } from "./renderSimulator";
+import { renderAnalytics } from "./renderAnalytics";
 
 export type ViewName =
     | "dashboard"
     | "courses"
     | "tasks"
     | "focus"
-    | "simulator";
+    | "simulator"
+    | "analytics";
 
 let currentView: ViewName = "dashboard";
 
@@ -32,6 +34,9 @@ export function renderApp(): void {
             break;
         case "simulator":
             renderSimulator(container);
+            break;
+        case "analytics":
+            renderAnalytics(container);
             break;
     }
 }
