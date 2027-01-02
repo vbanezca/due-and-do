@@ -1,0 +1,355 @@
+/* study analytics dashboard, svg charts, heatmap tiers, and tooltips */
+
+.analytics-view {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+}
+
+.analytics-panel {
+    padding: var(--space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.analytics-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}
+
+.analytics-header__title {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.analytics-header__actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.analytics-export-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+/* 4-column kpi summary strip */
+.analytics-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-3);
+}
+
+.analytics-kpi-card {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-sm);
+    background: rgba(255, 253, 248, 0.65);
+    border: 1.5px solid rgba(93, 64, 50, 0.22);
+    font-variant-numeric: tabular-nums lining-nums;
+}
+
+.analytics-kpi-card__value {
+    font-family: var(--font-serif);
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--ink-primary);
+}
+
+/* 2-column chart grid */
+.analytics-charts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+}
+
+.analytics-chart-card--wide {
+    grid-column: 1 / -1;
+}
+
+.analytics-svg-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.analytics-svg-wrap--clock {
+    display: flex;
+    justify-content: center;
+}
+
+.analytics-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.radial-clock-svg {
+    max-width: 310px;
+}
+
+.chart-axis-label {
+    font-size: 11px;
+    fill: var(--ink-muted);
+    font-weight: 600;
+}
+
+.chart-grid-line {
+    stroke: var(--hairline-parchment);
+    stroke-width: 1;
+}
+
+.chart-goal-line {
+    stroke: var(--metal-bronze);
+    stroke-width: 1.5;
+    stroke-dasharray: 5 4;
+}
+
+.chart-goal-label {
+    font-size: 11px;
+    font-weight: 700;
+    fill: var(--metal-umber);
+}
+
+.chart-divider-line {
+    stroke: rgba(93, 64, 50, 0.3);
+    stroke-width: 1;
+    stroke-dasharray: 4 4;
+}
+
+.chart-empty-box {
+    fill: rgba(145, 104, 75, 0.08);
+    stroke: rgba(93, 64, 50, 0.25);
+    stroke-dasharray: 5 4;
+}
+
+.chart-empty-text {
+    font-size: 13px;
+    fill: var(--ink-secondary);
+}
+
+/* 5 stained-glass heatmap intensity tiers */
+.heatmap-tile {
+    stroke: rgba(61, 42, 35, 0.22);
+    stroke-width: 1;
+    transition: transform var(--duration-fast) var(--ease-press);
+}
+
+.heatmap-tile--future {
+    fill: transparent;
+    stroke: rgba(93, 64, 50, 0.08);
+}
+
+.heatmap-tile--0 {
+    fill: rgba(255, 253, 248, 0.65);
+}
+
+.heatmap-tile--1 {
+    fill: var(--glass-blue-light);
+}
+
+.heatmap-tile--2 {
+    fill: var(--glass-blue-mid);
+}
+
+.heatmap-tile--3 {
+    fill: var(--glass-amber-mid);
+}
+
+.heatmap-tile--4 {
+    fill: var(--glass-amber-deep);
+}
+
+/* scatter plot quadrants */
+.quadrant-zone--light {
+    fill: rgba(201, 221, 174, 0.18);
+}
+
+.quadrant-zone--high {
+    fill: rgba(136, 201, 235, 0.18);
+}
+
+.quadrant-zone--focus {
+    fill: rgba(240, 163, 188, 0.15);
+}
+
+.quadrant-zone--heavy {
+    fill: rgba(237, 180, 100, 0.16);
+}
+
+.quadrant-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    fill: var(--ink-muted);
+    letter-spacing: 0.03em;
+}
+
+.scatter-code-label {
+    font-size: 11px;
+    font-weight: 700;
+    fill: var(--ink-primary);
+}
+
+/* 24h polar clock */
+.clock-guide-ring {
+    fill: none;
+    stroke: rgba(93, 64, 50, 0.2);
+    stroke-width: 1;
+}
+
+.clock-wedge {
+    stroke: var(--parchment-top);
+    stroke-width: 1;
+}
+
+.clock-wedge--empty {
+    fill: rgba(145, 104, 75, 0.1);
+}
+
+.clock-wedge--active {
+    fill: var(--glass-blue-mid);
+}
+
+.clock-wedge--peak {
+    fill: var(--glass-amber-deep);
+}
+
+.clock-interrupt-dot {
+    fill: var(--glass-pink-deep);
+}
+
+.clock-center-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    fill: var(--ink-muted);
+}
+
+.clock-center-value {
+    font-size: 12px;
+    font-weight: 700;
+    fill: var(--ink-primary);
+}
+
+/* floating parchment tooltip */
+.analytics-tooltip {
+    position: fixed;
+    z-index: var(--z-toast);
+    pointer-events: none;
+    max-width: 260px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1.5px solid var(--metal-bronze);
+    background: var(--parchment-top);
+    color: var(--ink-primary);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    box-shadow: var(--shadow-cast-md);
+}
+
+/* insight cards and calibration badges */
+.insights-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+}
+
+.insight-card {
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-sm);
+    background: rgba(255, 253, 248, 0.65);
+    border: 1px solid rgba(93, 64, 50, 0.2);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.insight-card--wide {
+    grid-column: 1 / -1;
+}
+
+.insight-card__title {
+    margin: 0;
+    font-size: var(--text-base);
+}
+
+.insight-calib-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.insight-calib-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+}
+
+.calib-pill {
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--metal-bronze);
+    font-size: var(--text-xs);
+    font-weight: 700;
+}
+
+.calib-pill--good {
+    background: var(--glass-sage-light);
+    border-color: var(--glass-sage-deep);
+    color: var(--glass-sage-ink);
+}
+
+.calib-pill--under {
+    background: var(--glass-amber-light);
+    border-color: var(--glass-amber-deep);
+    color: var(--glass-amber-ink);
+}
+
+.calib-pill--over {
+    background: var(--glass-blue-light);
+    border-color: var(--glass-blue-deep);
+    color: var(--glass-blue-ink);
+}
+
+.insight-empty {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+}
+
+@media (max-width: 900px) {
+    .analytics-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .analytics-charts-grid,
+    .insights-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .analytics-kpi-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .analytics-header {
+        align-items: stretch;
+    }
+}
