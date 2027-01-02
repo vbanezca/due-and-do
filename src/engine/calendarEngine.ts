@@ -1,3 +1,5 @@
+import type { Evaluation, Task } from "../types/models";
+
 export interface CalendarDayCell {
     dateKey: string;
     year: number;
@@ -164,4 +166,189 @@ export function formatWeekRangeHeading(weekCells: CalendarDayCell[]): string {
     const startLabel = `${MONTH_NAMES_SHORT[first.monthIndex]} ${first.dayOfMonth}`;
     const endLabel = `${MONTH_NAMES_SHORT[last.monthIndex]} ${last.dayOfMonth}, ${last.year}`;
     return `${startLabel} - ${endLabel}`;
+}
+export type WorkloadSeverity = "none" | "light" | "moderate" | "crunch";
+
+export interface DayWorkload {
+    dateKey: string;
+    activeTaskCount: number;
+    completedTaskCount: number;
+    activeMinutes: number;
+    evaluationCount: number;
+    upcomingExamWeight: number;
+    tasks: Task[];
+    evaluations: Evaluation[];
+    severity: WorkloadSeverity;
+}
+
+export interface CrunchCluster {
+    startDateKey: string;
+    endDateKey: string;
+    totalMinutes: number;
+    totalExamWeight: number;
+    examCount: number;
+    summary: string;
+}
+
+function classifySeverity(
+    activeMinutes: number,
+    upcomingExamWeight: number,
+    upcomingEvalCount: number,
+    completedCount: number,
+): WorkloadSeverity {
+    if (
+        activeMinutes >= 180 ||
+        upcomingExamWeight >= 25 ||
+        upcomingEvalCount >= 2 ||
+        (activeMinutes >= 120 && upcomingExamWeight >= 15)
+    ) {
+        return "crunch";
+    }
+    if (activeMinutes >= 90 || upcomingExamWeight >= 15) {
+        return "moderate";
+    }
+    if (activeMinutes > 0 || upcomingEvalCount > 0 || completedCount > 0) {
+        return "light";
+    }
+    return "none";
+}
+
+export function buildDailyWorkloads(
+    tasks: Task[],
+    evaluations: Evaluation[],
+): Record<string, DayWorkload> {
+    const map: Record<string, DayWorkload> = {};
+
+    const ensureDay = (dateKey: string): DayWorkload => {
+        if (!map[dateKey]) {
+            map[dateKey] = {
+                dateKey,
+                activeTaskCount: 0,
+                completedTaskCount: 0,
+                activeMinutes: 0,
+                evaluationCount: 0,
+                upcomingExamWeight: 0,
+                tasks: [],
+                evaluations: [],
+                severity: "none",
+            };
+        }
+        return map[dateKey];
+    };
+
+    for (const task of tasks) {
+        if (!parseDateKey(task.dueDate)) continue;
+        const day = ensureDay(task.dueDate);
+        day.tasks.push(task);
+        if (task.completed) {
+            day.completedTaskCount += 1;
+        } else {
+            day.activeTaskCount += 1;
+            day.activeMinutes += Math.max(
+                0,
+                task.estimatedMinutes - task.actualMinutes,
+            );
+        }
+    }
+
+    for (const ev of evaluations) {
+        if (!parseDateKey(ev.dueDate)) continue;
+        const day = ensureDay(ev.dueDate);
+        day.evaluations.push(ev);
+        day.evaluationCount += 1;
+        if (ev.status !== "graded") {
+            day.upcomingExamWeight += ev.weight;
+        }
+    }
+
+    for (const day of Object.values(map)) {
+        const upcomingEvals = day.evaluations.filter(
+            (ev) => ev.status !== "graded",
+        ).length;
+        day.severity = classifySeverity(
+            day.activeMinutes,
+            day.upcomingExamWeight,
+            upcomingEvals,
+            day.completedTaskCount,
+        );
+    }
+
+    return map;
+}
+
+export function detectCrunchClusters(
+    cells: CalendarDayCell[],
+    workloads: Record<string, DayWorkload>,
+): CrunchCluster[] {
+    const clusters: CrunchCluster[] = [];
+    let i = 0;
+
+    // scan consecutive crunch days first
+    while (i < cells.length) {
+        const w = workloads[cells[i].dateKey];
+        if (!w || w.severity !== "crunch") {
+            i++;
+            continue;
+        }
+
+        let endIdx = i;
+        let totalMinutes = w.activeMinutes;
+        let totalExamWeight = w.upcomingExamWeight;
+        let examCount = w.evaluations.filter((e) => e.status !== "graded").length;
+
+        while (endIdx + 1 < cells.length) {
+            const nextW = workloads[cells[endIdx + 1].dateKey];
+            if (!nextW || nextW.severity !== "crunch") break;
+            endIdx++;
+            totalMinutes += nextW.activeMinutes;
+            totalExamWeight += nextW.upcomingExamWeight;
+            examCount += nextW.evaluations.filter(
+                (e) => e.status !== "graded",
+            ).length;
+        }
+
+        if (endIdx > i) {
+            clusters.push({
+                startDateKey: cells[i].dateKey,
+                endDateKey: cells[endIdx].dateKey,
+                totalMinutes,
+                totalExamWeight,
+                examCount,
+                summary: `Back-to-back crunch days (${cells[i].dateKey} to ${cells[endIdx].dateKey}): ${totalMinutes}m due, ${totalExamWeight}% exam weight.`,
+            });
+        }
+
+        i = endIdx + 1;
+    }
+
+    // also flag 3-day windows with 2+ upcoming exams totaling >= 30%
+    if (clusters.length === 0) {
+        for (let start = 0; start <= cells.length - 3; start++) {
+            let examCount = 0;
+            let totalExamWeight = 0;
+            let totalMinutes = 0;
+            for (let offset = 0; offset < 3; offset++) {
+                const w = workloads[cells[start + offset].dateKey];
+                if (!w) continue;
+                examCount += w.evaluations.filter(
+                    (e) => e.status !== "graded",
+                ).length;
+                totalExamWeight += w.upcomingExamWeight;
+                totalMinutes += w.activeMinutes;
+            }
+            if (examCount >= 2 && totalExamWeight >= 30) {
+                clusters.push({
+                    startDateKey: cells[start].dateKey,
+                    endDateKey: cells[start + 2].dateKey,
+                    totalMinutes,
+                    totalExamWeight,
+                    examCount,
+                    summary: `Heavy exam cluster (${cells[start].dateKey} to ${cells[start + 2].dateKey}): ${examCount} exams totaling ${totalExamWeight}% weight.`,
+                });
+                break;
+            }
+        }
+    }
+
+    return clusters;
 }
